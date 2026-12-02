@@ -1,131 +1,159 @@
-<!DOCTYPE html>
-<html lang="en">
+<%
+  const registrarUpdate = typeof isPatwari !== 'undefined' && isPatwari;
+  const parcel = typeof landRecord !== 'undefined' && landRecord ? landRecord : {};
+%>
 
-<head>
-    <title>Update Land Record</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!--===============================================================================================-->
-    <link rel="icon" type="image/png" href="login_stylesheet/images/icons/favicon.ico" />
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/bootstrap/css/bootstrap.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/fonts/iconic/css/material-design-iconic-font.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/animate/animate.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/css-hamburgers/hamburgers.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/animsition/css/animsition.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/select2/select2.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/daterangepicker/daterangepicker.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/css/util.css">
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/css/main.css">
-    <!--===============================================================================================-->
-</head>
+<div
+  data-page-title="Update Land Parcel"
+  data-page-subtitle="<%= registrarUpdate ? 'Review and apply a verified parcel update' : 'Submit a parcel update request for Patwari review' %>"
+  data-active-nav="/update_form">
 
-<body>
-    <%if(errors.length > 0) {%>
-        <div class="alert alert-danger">
-            <%=errors%>
+  <%- include('partials/alerts') %>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="tl-card">
+        <div class="tl-card-header">
+          <div>
+            <h5 class="fw-bold mb-0">Parcel Update Form</h5>
+            <span class="small text-secondary"><%= registrarUpdate ? 'Apply approved metadata changes while preserving the registered owner.' : 'Your current record remains unchanged until the Patwari reviews and approves this request.' %></span>
+          </div>
+
+          <script>
+            document.addEventListener('DOMContentLoaded', function () {
+              const id = new URLSearchParams(window.location.search).get('id');
+              const input = document.getElementById('updateLandId');
+              if (id && input && !input.value) input.value = id;
+            });
+          </script>
+          <span class="tl-badge <%= registrarUpdate ? 'tl-badge-blue' : 'tl-badge-amber' %>"><%= registrarUpdate ? 'Registrar review' : 'Patwari approval required' %></span>
         </div>
-    <%}%>
-    <%if(success.length > 0) {%>
-        <div class="alert alert-success">
-            <%=success%>
+
+        <div class="tl-card-body">
+          <form action="/update_asset" method="POST" id="updateAssetForm" data-enterprise-form novalidate>
+            <div class="tl-validation-summary"></div>
+
+            <div class="mb-3 tl-field-group">
+              <label class="tl-form-label" for="updateLandId">Land ID <span class="tl-required">*</span></label>
+              <input
+                type="text"
+                id="updateLandId"
+                name="id"
+                class="form-control tl-form-control font-mono"
+                value="<%= parcel.land_id || '' %>"
+                placeholder="e.g. land1"
+                data-normalize="trim"
+                data-validate="required|landId"
+              />
+              <div class="tl-field-error" id="updateLandId-error"></div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6 tl-field-group">
+                <label class="tl-form-label" for="updateDistrict">District <span class="tl-required">*</span></label>
+                <input
+                  type="text"
+                  id="updateDistrict"
+                  name="district"
+                  class="form-control tl-form-control"
+                  value="<%= parcel.district || '' %>"
+                  placeholder="e.g. Mianwali"
+                  data-validate="required|alphaText"
+                />
+                <div class="tl-field-error" id="updateDistrict-error"></div>
+              </div>
+
+              <div class="col-md-6 tl-field-group">
+                <label class="tl-form-label" for="updateTehsil">Tehsil <span class="tl-required">*</span></label>
+                <input
+                  type="text"
+                  id="updateTehsil"
+                  name="tehsil"
+                  class="form-control tl-form-control"
+                  value="<%= parcel.tehsil || '' %>"
+                  placeholder="e.g. Isakhel"
+                  data-validate="required|alphaText"
+                />
+                <div class="tl-field-error" id="updateTehsil-error"></div>
+              </div>
+
+              <div class="col-md-6 tl-field-group">
+                <label class="tl-form-label" for="updateMauza">Mauza <span class="tl-required">*</span></label>
+                <input
+                  type="text"
+                  id="updateMauza"
+                  name="mauza"
+                  class="form-control tl-form-control"
+                  value="<%= parcel.mauza || '' %>"
+                  placeholder="e.g. 530"
+                  data-validate="required|alnumText"
+                />
+                <div class="tl-field-error" id="updateMauza-error"></div>
+              </div>
+
+              <div class="col-md-6 tl-field-group">
+                <label class="tl-form-label" for="updateKhatuni">Khatuni Number <span class="tl-required">*</span></label>
+                <input
+                  type="text"
+                  id="updateKhatuni"
+                  name="khatuni"
+                  class="form-control tl-form-control font-mono"
+                  value="<%= parcel.khatuni || '' %>"
+                  placeholder="e.g. KH-530"
+                  data-validate="required|alnumText"
+                />
+                <div class="tl-field-error" id="updateKhatuni-error"></div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6 tl-field-group">
+                <label class="tl-form-label" for="updateSize">Land Size (Sq Ft) <span class="tl-required">*</span></label>
+                <input
+                  type="number"
+                  step="any"
+                  min="1"
+                  id="updateSize"
+                  name="size"
+                  class="form-control tl-form-control font-mono"
+                  value="<%= parcel.land_size || '' %>"
+                  placeholder="e.g. 2722"
+                  data-min="1"
+                  data-max="100000000"
+                  data-validate="required|positiveNumber"
+                />
+                <div class="tl-field-error" id="updateSize-error"></div>
+              </div>
+
+              <div class="col-md-6 tl-field-group">
+                <label class="tl-form-label" for="updatePrice">Land Price (PKR) <span class="tl-required">*</span></label>
+                <input
+                  type="number"
+                  step="any"
+                  min="1"
+                  id="updatePrice"
+                  name="value"
+                  class="form-control tl-form-control font-mono"
+                  value="<%= parcel.land_price || '' %>"
+                  placeholder="e.g. 9500000"
+                  data-min="1"
+                  data-max="100000000000"
+                  data-validate="required|positiveNumber"
+                />
+                <div class="tl-field-error" id="updatePrice-error"></div>
+              </div>
+            </div>
+
+            <% if (!registrarUpdate) { %>
+              <div class="alert alert-info small">This request goes to the Patwari queue. It does not update the blockchain or registry immediately.</div>
+            <% } %>
+            <button type="submit" class="btn btn-tl-primary w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2" data-loading-text="<%= registrarUpdate ? 'Applying approved update...' : 'Sending request...' %>">
+              <i data-lucide="<%= registrarUpdate ? 'save' : 'send' %>" style="width:17px;height:17px;"></i>
+              <span><%= registrarUpdate ? 'Apply Parcel Update' : 'Send Update Request to Patwari' %></span>
+            </button>
+          </form>
         </div>
-    <%}%>
-    <%# To check server-side validations, remove needs-validation class temporarily%>
-
-                        <div class="container" style="margin-top: -3.9%;">
-                            <div class="limiter">
-                                <div class="container-login100">
-                                    <div class="wrap-login100 p-l-55 p-r-55 p-t-20 p-b-35">
-                                        <form action="/update_asset" method="POST" class="login100-form validate-form" novalidate>
-
-                                            <span class="login100-form-title p-b-5">
-                                                Update Land
-                                            </span>
-
-                                            <div class="wrap-input100 validate-input m-b-5 "
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Land ID</span>
-                                                <input class="input100" type="text" name="id" placeholder="Land ID">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
-
-                                            <div class="wrap-input100 validate-input m-b-5"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Address</span>
-                                                <input class="input100" type="text" name="address"
-                                                    placeholder="Islamabad">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
-                                            <!-- <div class="invalid-feedback">
-                                                Please enter user address
-                                            </div> -->
-
-                                            <div class="wrap-input100 validate-input m-b-5"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Land Size</span>
-                                                <input class="input100" type="text" name="size" placeholder="123 sq ft">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
-
-                                            <div class="wrap-input100 validate-input m-b-5"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Land Price</span>
-                                                <input class="input100" type="text" name="value" placeholder="1234">
-                                                <span class="focus-input100" data-symbol="&#xf206;"></span>
-                                            </div>
-
-
-
-                                            <!-- <input class="wrap-input100 validate-input m-t-25" type="file" name="file"
-                                                value="images/about_us.png"> -->
-
-
-                                            <div class="container-login100-form-btn p-t-15 p-b-5">
-                                                <div class="wrap-login100-form-btn">
-                                                    <div class="login100-form-bgbtn"></div>
-                                                    <button class="login100-form-btn" type="submit" value="Update Asset">
-                                                        Submit
-                                                    </button>
-                                                </div>
-                                            </div>
-
-
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        <div id="dropDownSelect1"></div>
-
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/jquery/jquery-3.2.1.min.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/animsition/js/animsition.min.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/bootstrap/js/popper.js"></script>
-                        <script src="login_stylesheet/vendor/bootstrap/js/bootstrap.min.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/select2/select2.min.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/daterangepicker/moment.min.js"></script>
-                        <script src="login_stylesheet/vendor/daterangepicker/daterangepicker.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/countdowntime/countdowntime.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/js/main.js"></script>
-
-</body>
-
-</html>
+      </div>
+    </div>
+  </div>
+</div>

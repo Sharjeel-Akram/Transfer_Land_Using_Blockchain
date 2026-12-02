@@ -18,7 +18,7 @@ exports.buildCAClient = (FabricCAServices, ccp, caHostName) => {
 	// Create a new CA client for interacting with the CA.
 	const caInfo = ccp.certificateAuthorities[caHostName]; //lookup CA details from config
 	const caTLSCACerts = caInfo.tlsCACerts.pem;
-	const caClient = new FabricCAServices(caInfo.url, { trustedRoots: caTLSCACerts, verify: false }, caInfo.caName);
+	const caClient = new FabricCAServices(caInfo.url, { trustedRoots: caTLSCACerts, verify: true }, caInfo.caName);
 
 	console.log(`Built a CA Client named ${caInfo.caName}`);
 	return caClient;
@@ -50,7 +50,7 @@ exports.enrollAdmin = async (caClient, wallet, orgMspId) => {
 	}
 };
 
-exports.registerAndEnrollUser = async (caClient, wallet, orgMspId, userId, affiliation, rolevalue, userName, userCnic, userEmail, userMobile, userPassword) => {
+exports.registerAndEnrollUser = async (caClient, wallet, orgMspId, userId, affiliation, rolevalue, userName, userCnic, userEmail, userMobile) => {
 	try {
 		// Check to see if we've already enrolled the user
 		const userIdentity = await wallet.get(userId);
@@ -82,7 +82,6 @@ exports.registerAndEnrollUser = async (caClient, wallet, orgMspId, userId, affil
 			userCnic: userCnic,
 			userEmail: userEmail,
 			userMobile: userMobile,
-			userPassword: userPassword,
 		}, adminUser);
 
 		const enrollment = await caClient.enroll({
@@ -96,11 +95,9 @@ exports.registerAndEnrollUser = async (caClient, wallet, orgMspId, userId, affil
 			},
 			mspId: orgMspId,
 			type: 'X.509',
-			userPassword: userPassword,
 		};
 		await wallet.put(userId, x509Identity);
 		console.log(`Successfully registered and enrolled user ${userId} and imported it into the wallet`);
-		console.log(`Password:  ${userPassword} ` )
 	} catch (error) {
 		console.error(`Failed to register user : ${error}`);
 	}

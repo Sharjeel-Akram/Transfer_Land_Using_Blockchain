@@ -1,0 +1,149 @@
+<%
+  const statusLabels = {
+    admin_review: 'Pending Super Admin review',
+    seller_review: 'Waiting for seller decision',
+    seller_sign: 'Waiting for seller signature',
+    buyer_sign: 'Waiting for buyer signature — Inteqal pending',
+    patwari_sign: 'Waiting for final Patwari signature — Inteqal pending',
+    completed: 'Inteqal completed on the demo ledger',
+    admin_rejected: 'Request declined by Super Admin',
+    seller_rejected: 'Request declined by seller'
+  };
+%>
+<div data-page-title="Transfer Case #<%= caseRow.case_id %>" data-page-subtitle="Staged approvals, document signatures, and audit history">
+  <div class="alert alert-warning">
+    Demonstration only. This app's Fabric ledger update is not a legally recognized title transfer or official Pakistan Inteqal.
+  </div>
+  <div class="tl-card mb-4">
+    <div class="tl-card-header">
+      <div>
+        <h4 class="fw-bold mb-1">Transfer Case #<%= caseRow.case_id %></h4>
+        <span class="text-secondary">Parcel <span class="font-mono"><%= caseRow.land_id %></span> · <%= [caseRow.khatuni, caseRow.mauza, caseRow.tehsil, caseRow.district].filter(Boolean).join(', ') %></span>
+      </div>
+      <span class="tl-badge <%= caseRow.status === 'completed' ? 'tl-badge-emerald' : ['admin_rejected', 'seller_rejected'].includes(caseRow.status) ? 'tl-badge-red' : 'tl-badge-amber' %>"><%= statusLabels[caseRow.status] || caseRow.status %></span>
+    </div>
+    <div class="tl-card-body">
+      <div class="row g-3">
+        <div class="col-md-6"><strong>Seller:</strong> <%= caseRow.seller_username %> <span class="small text-secondary font-mono">(<%= caseRow.seller_cnic %>)</span></div>
+        <div class="col-md-6"><strong>Buyer:</strong>
+          <% if (identityVisible) { %>
+            <%= caseRow.buyer_username %> <span class="small text-secondary font-mono">(<%= caseRow.buyer_cnic %>)</span>
+          <% } else { %>
+            Anonymous requester — identity hidden until Super Admin approval
+          <% } %>
+        </div>
+      </div>
+      <% if (!identityVisible) { %>
+        <div class="alert alert-info mt-3 mb-0">Your only pre-approval notice is that someone requested the parcel. The buyer's identity and agreement are not available until Super Admin approval.</div>
+      <% } %>
+      <% if (identityVisible && agreement) { %>
+        <hr />
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <h5 class="fw-bold mb-0">Draft Property Transfer Agreement</h5>
+          <button type="button" class="btn btn-sm btn-outline-secondary no-print" onclick="window.print()">Print / save as PDF</button>
+        </div>
+        <article class="border rounded-3 p-4 mt-3 bg-white" id="agreementDocument">
+          <div class="text-center mb-4">
+            <div class="small text-uppercase text-secondary">TerraLedger · Demonstration workflow</div>
+            <h4 class="fw-bold mt-2">Property Transfer Agreement (Draft)</h4>
+            <div class="font-mono">Case #<%= agreement.case_id %> · Parcel <%= agreement.property.land_id %></div>
+          </div>
+          <p>This draft records the parties' intent for a demonstration property transfer. It is not a government-issued deed and is not legally binding.</p>
+          <h6 class="fw-bold">Property</h6>
+          <p><%= agreement.property.khatuni %>, Mauza <%= agreement.property.mauza %>, Tehsil <%= agreement.property.tehsil %>, District <%= agreement.property.district %>, Punjab, Pakistan. Area: <%= agreement.property.area_sq_ft %> sq ft. Agreed demonstration consideration: PKR <%= agreement.property.agreed_price_pkr %>.</p>
+          <p><%= agreement.property.description %></p>
+          <h6 class="fw-bold">Parties</h6>
+          <p><strong>Seller:</strong> <%= agreement.seller.username %> · CNIC <span class="font-mono"><%= agreement.seller.cnic %></span></p>
+          <p><strong>Buyer:</strong> <%= agreement.buyer.username %> · CNIC <span class="font-mono"><%= agreement.buyer.cnic %></span></p>
+          <h6 class="fw-bold">Approval sequence</h6>
+          <ol><% agreement.approval_sequence.forEach((stage) => { %><li><%= stage %></li><% }); %></ol>
+          <p class="small text-secondary mt-4 mb-0"><%= agreement.terms %></p>
+        </article>
+        <div class="small text-secondary">Document SHA-256: <span class="font-mono"><%= caseRow.agreement_hash %></span></div>
+      <% } %>
+
+      <% if (files && files.length && identityVisible) { %>
+        <h6 class="fw-bold mt-4">Documents forwarded with the case</h6>
+        <ul class="small">
+          <% files.forEach((file) => { %>
+            <li><a href="/workflow/files/<%= file.file_id %>"><%= file.file_kind === 'land_photo' ? 'Property photo' : 'Property deed PDF' %> — <%= file.original_name %></a> <span class="font-mono text-secondary"><%= file.sha256.slice(0, 16) %>…</span></li>
+          <% }); %>
+        </ul>
+      <% } %>
+
+      <% if (isSeller && caseRow.status === 'seller_review') { %>
+        <div class="d-flex gap-2 mt-3">
+          <form action="/workflow/case/<%= caseRow.case_id %>/seller-decision" method="POST">
+            <input type="hidden" name="decision" value="approve" />
+            <button type="submit" class="btn btn-tl-primary">Approve buyer and proceed to signature</button>
+          </form>
+          <form action="/workflow/case/<%= caseRow.case_id %>/seller-decision" method="POST">
+            <input type="hidden" name="decision" value="reject" />
+            <button type="submit" class="btn btn-outline-danger">Reject request</button>
+          </form>
+        </div>
+        <style>
+          @media print {
+            .no-print, .tl-sidebar, .tl-topbar, .tl-page-header, .tl-card:not(:first-of-type) { display: none !important; }
+            #agreementDocument { border: 0 !important; padding: 0 !important; }
+          }
+        </style>
+      <% } %>
+      <% if (signingAllowed) { %>
+        <a href="/workflow/case/<%= caseRow.case_id %>/sign" class="btn btn-tl-primary mt-3">
+          <%= caseRow.status === 'patwari_sign' ? 'Final Patwari review and signature' : 'Review and sign agreement' %>
+        </a>
+      <% } %>
+      <% if (caseRow.status === 'completed') { %>
+        <div class="alert alert-success mt-3 mb-0">All required demo signatures are recorded and the Fabric asset owner is now <%= caseRow.buyer_username %>. This does not constitute a real-world Inteqal.</div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="tl-card">
+        <div class="tl-card-header"><h5 class="fw-bold mb-0">Digital Signature Verification</h5></div>
+        <div class="tl-card-body">
+          <% if (signatures && signatures.length) { %>
+            <% signatures.forEach((signature) => { %>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom py-3">
+                <div>
+                  <strong class="text-capitalize"><%= signature.signer_role %></strong> — <%= signature.signer_username || signature.signer_cnic %>
+                  <div class="small text-secondary"><%= new Date(signature.signed_at).toLocaleString() %></div>
+                  <div class="small font-mono text-secondary">SHA-256: <%= signature.document_hash %></div>
+                </div>
+                <div class="text-end">
+                  <span class="tl-badge <%= signature.valid ? 'tl-badge-emerald' : 'tl-badge-red' %>"><%= signature.valid ? 'Cryptographically verified' : 'Verification failed' %></span>
+                  <div><img src="/workflow/signatures/<%= signature.signature_id %>/image" alt="Visible <%= signature.signer_role %> signature" style="max-width:180px;max-height:70px;" /></div>
+                </div>
+              </div>
+            <% }); %>
+          <% } else { %>
+            <div class="text-secondary">No signatures have been recorded yet.</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="tl-card">
+        <div class="tl-card-header"><h5 class="fw-bold mb-0">Audit Timeline</h5></div>
+        <div class="tl-card-body">
+          <% if (events && events.length) { %>
+            <ol class="mb-0">
+              <% events.forEach((event) => { %>
+                <li class="mb-3">
+                  <strong><%= event.action.replace(/_/g, ' ') %></strong>
+                  <div class="small text-secondary"><%= event.actor_username || event.actor_role %> · <%= new Date(event.created_at).toLocaleString() %></div>
+                  <% if (event.details_json) { %><div class="small font-mono text-secondary"><%= event.details_json %></div><% } %>
+                </li>
+              <% }); %>
+            </ol>
+          <% } else { %>
+            <div class="text-secondary">No events recorded.</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

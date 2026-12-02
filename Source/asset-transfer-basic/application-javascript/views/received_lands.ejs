@@ -1,154 +1,218 @@
-<!DOCTYPE html>
-<html lang="en">
+<%
+  let incoming = [];
+  if (typeof requestsData !== 'undefined' && Array.isArray(requestsData)) {
+    incoming = requestsData;
+  } else if (typeof values !== 'undefined' && Array.isArray(values)) {
+    const stride = (values.length > 0 && values.length % 4 === 0) ? 4 : 3;
+    for (let i = 0; i + 2 < values.length; i += stride) {
+      incoming.push({
+        buyer: String(values[i] || '').trim(),
+        landId: String(values[i + 1] || '').trim(),
+        address: String(values[i + 2] || '').trim()
+      });
+    }
+  }
+%>
 
-<head>
-    <title>Land Record</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<div
+  data-page-title="Received Land Requests"
+  data-page-subtitle="Review incoming buyer requests and authorize blockchain ownership transfers"
+  data-active-nav="/received_lands">
 
-    <style>
-        .requestBtn {
-            background-color: #4CAF50;
-            color: white;
-            padding: 8px 16px;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
-            text-align: center;
-        }
+  <%- include('partials/alerts') %>
 
-        .requestBtn:hover {
-            background-color: #45a049;
-        }
+  <div class="tl-card">
+    <div class="tl-card-header">
+      <div>
+        <h5 class="fw-bold mb-0">Pending Buyer Requests</h5>
+        <span class="small text-secondary">Approving executes <code class="font-mono">TransferAsset</code> on Hyperledger Fabric and updates request status.</span>
+      </div>
+      <span class="tl-badge tl-badge-amber"><%= incoming.length %> Pending</span>
+    </div>
 
-        .cancelBtn {
-            background-color: #e44833;
-            color: white;
-            padding: 8px 16px;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
-            text-align: center;
-        }
-
-        .cancelBtn:hover {
-            background-color: #f31414;
-        }
-    </style>
-
-</head>
-
-
-<body>
-    <h1 style="color: blue; font-weight: bold;" class="title">
-        All Received Lands Requests
-    </h1>
-
-    <center>
-        <div style=" width: 100%;">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>LandID</th>
-                        <th>Buyer Name</th>
-                        <th>Address</th>
-                        <br>
-                        <th>Approve</th>
-                        <br>
-                        <th>Decline</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <% if (values && values.length> 0) { %>
-                        <% k=0 %>
-                            <% for (var i=0; i < values.length / 4; i++) { %>
-                                <tr>
-                                    <td>
-                                        <%= values[1 + k] %>
-                                    </td>
-                                    <td>
-                                        <%= values[0 + k] %>
-                                    </td>
-                                    <td>
-                                        <%= values[2 + k] %>
-                                    </td>
-                                    <td>
-                                        <button class="requestBtn">Click to Transfer</button>
-                                        <!-- <%= values[6 + k] %> -->
-                                    </td>
-                                    <td>
-                                        <button class="cancelBtn">Click to Decline</button>
-                                        <!-- <%= values[6 + k] %> -->
-                                    </td>
-                                </tr>
-                                <% k=k + 4 %>
-                                    <% } %>
-                                        <% } else { %>
-                                            <tr>
-                                                <td colspan="4">No data available</td>
-                                            </tr>
-                                            <% } %>
-                </tbody>
-            </table>
+    <div class="tl-card-body tl-table-wrap">
+      <% if (incoming.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle tl-datatable">
+            <thead>
+              <tr>
+                <th>Land ID</th>
+                <th>Buyer Identity</th>
+                <th>Parcel Address</th>
+                <th class="text-end">Decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% incoming.forEach(function (item) { %>
+                <tr>
+                  <td>
+                    <span class="tl-badge tl-badge-slate font-mono fw-semibold"><%= item.landId %></span>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="tl-avatar-initials"><%= (item.buyer || 'BY').slice(0, 2).toUpperCase() %></span>
+                      <span class="fw-semibold"><%= item.buyer %></span>
+                    </div>
+                  </td>
+                  <td class="text-secondary"><%= item.address %></td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-2">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-tl-primary requestBtn d-inline-flex align-items-center gap-1"
+                        data-land-id="<%= item.landId %>"
+                        data-buyer="<%= item.buyer %>"
+                        data-address="<%= item.address %>">
+                        <i data-lucide="check" style="width:14px;height:14px;"></i>
+                        <span>Approve &amp; Transfer</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger rounded-3 cancelBtn d-inline-flex align-items-center gap-1"
+                        data-land-id="<%= item.landId %>"
+                        data-buyer="<%= item.buyer %>">
+                        <i data-lucide="x" style="width:14px;height:14px;"></i>
+                        <span>Decline</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
         </div>
-    </center>
-    <br><br>
-    <script>
-        $(document).ready(function () {
-            // Handle button click event
-            $('.requestBtn').click(function () {
-                var id = $(this).closest('tr').find('td:eq(0)').text().trim(); // Remove spaces from the ID value
-                var username = $(this).closest('tr').find('td:eq(1)').text().trim(); // Remove spaces from the ID value
-                console.log(id);
-                var button = $(this); // Store a reference to the button element
+      <% } else { %>
+        <div class="text-center py-5">
+          <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle" style="width:64px;height:64px;background:#f1f5f9;color:#64748b;">
+            <i data-lucide="inbox" style="width:28px;height:28px;"></i>
+          </div>
+          <h5 class="fw-bold">No Pending Requests Received</h5>
+          <p class="text-secondary small mb-3">When a buyer requests to purchase one of your land parcels, it will appear here for review.</p>
+          <a href="/display" class="btn btn-tl-navy">View Registry</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
 
-                // Make AJAX request to post the ID value to the Node.js Express function
-                $.ajax({
-                    url: '/update_owner',
-                    method: 'POST',
-                    data: { id: id, newowner: username },
-                    success: function (response) {
-                        console.log('ID value submitted successfully');
-                        if (response === 'success') {
-                            window.location.href = '/display';
-                        } else {
-                            console.log('Unexpected response:', response);
-                        }
-                        // window.location.href = '/display';
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('click', function (e) {
+      const approveBtn = e.target.closest('.requestBtn');
+      if (approveBtn) {
+        const id = approveBtn.dataset.landId;
+        const buyer = approveBtn.dataset.buyer;
+        const address = approveBtn.dataset.address;
 
-                    },
-                    error: function (xhr, status, error) {
-                        console.log('An error occurred: ', error);
-                    }
-                });
-            });
+        const executeApprove = function () {
+          const orig = approveBtn.innerHTML;
+          approveBtn.disabled = true;
+          approveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Transferring...';
 
-            $('.cancelBtn').click(function () {
-                var id = $(this).closest('tr').find('td:eq(0)').text().trim(); // Remove spaces from the ID value
-                var button = $(this); // Store a reference to the button element
-                console.log(id);
+          window.jQuery.ajax({
+            url: '/update_owner',
+            method: 'POST',
+            data: { id: id, newowner: buyer },
+            success: function (response) {
+              const isPendingAdmin = response && response.response === 'pending_admin';
+              const ok = isPendingAdmin || response === 'success' ||
+                (response && response.response === 'success') ||
+                typeof response === 'string';
+              if (ok) {
+                if (window.tlNotify) {
+                  window.tlNotify.success(
+                    isPendingAdmin
+                      ? 'Transfer queued for Super Admin verification!'
+                      : 'Ownership transferred to ' + buyer
+                  );
+                }
+                setTimeout(function () {
+                  window.location.href = isPendingAdmin ? '/received_lands' : '/display';
+                }, 800);
+              } else {
+                approveBtn.disabled = false;
+                approveBtn.innerHTML = orig;
+              }
+            },
+            error: function (xhr, status, err) {
+              approveBtn.disabled = false;
+              approveBtn.innerHTML = orig;
+              if (window.Swal) {
+                Swal.fire({ icon: 'error', title: 'Transfer Failed', text: err || 'Server error while transferring ownership.' });
+              }
+            }
+          });
+        };
 
-                // Make AJAX request to post the ID value to the Node.js Express function
-                $.ajax({
-                    url: '/cancel_request',
-                    method: 'POST',
-                    data: { id: id },
-                    success: function (response) {
-                        console.log('ID value submitted successfully');
-                        location.reload();
+        if (window.Swal) {
+          Swal.fire({
+            title: 'Authorize Land Transfer?',
+            html:
+              '<div class="text-start small bg-light p-3 rounded-3 border mt-2">' +
+              '<div><strong>Land ID:</strong> <code>' + id + '</code></div>' +
+              '<div><strong>New Owner:</strong> ' + buyer + '</div>' +
+              '<div><strong>Address:</strong> ' + address + '</div>' +
+              '</div>',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#059669',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Approve & Transfer Title'
+          }).then(function (res) {
+            if (res.isConfirmed) executeApprove();
+          });
+        } else {
+          executeApprove();
+        }
+        return;
+      }
 
-                    },
-                    error: function (xhr, status, error) {
-                        console.log('An error occurred: ', error);
-                    }
-                });
-            });
-        });
+      const declineBtn = e.target.closest('.cancelBtn');
+      if (declineBtn) {
+        const id = declineBtn.dataset.landId;
+        const buyer = declineBtn.dataset.buyer;
 
-    </script>
+        const executeDecline = function () {
+          const orig = declineBtn.innerHTML;
+          declineBtn.disabled = true;
+          declineBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Declining...';
 
-</body>
+          window.jQuery.ajax({
+            url: '/cancel_request',
+            method: 'POST',
+            data: { id: id },
+            success: function () {
+              if (window.tlNotify) window.tlNotify.success('Purchase request declined.');
+              setTimeout(function () {
+                window.location.reload();
+              }, 500);
+            },
+            error: function (xhr, status, err) {
+              declineBtn.disabled = false;
+              declineBtn.innerHTML = orig;
+              if (window.Swal) {
+                Swal.fire({ icon: 'error', title: 'Action Failed', text: err || 'Could not decline request.' });
+              }
+            }
+          });
+        };
 
-</html>
+        if (window.Swal) {
+          Swal.fire({
+            title: 'Decline Purchase Request?',
+            text: 'Decline request from "' + buyer + '" for parcel "' + id + '"?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Yes, Decline Request'
+          }).then(function (res) {
+            if (res.isConfirmed) executeDecline();
+          });
+        } else {
+          executeDecline();
+        }
+      }
+    });
+  });
+</script>

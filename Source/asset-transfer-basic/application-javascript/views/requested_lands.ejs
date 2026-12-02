@@ -1,77 +1,141 @@
-<!DOCTYPE html>
-<html lang="en">
+<%
+  let requests = [];
+  if (typeof requestsData !== 'undefined' && Array.isArray(requestsData)) {
+    requests = requestsData;
+  } else if (typeof values !== 'undefined' && Array.isArray(values)) {
+    for (let i = 0; i + 3 < values.length; i += 4) {
+      requests.push({
+        seller: String(values[i] || '').trim(),
+        landId: String(values[i + 1] || '').trim(),
+        address: String(values[i + 2] || '').trim(),
+        status: String(values[i + 3] || '').trim()
+      });
+    }
+  }
+  let pendingCount = 0;
+  let approvedCount = 0;
+  let declinedCount = 0;
+  requests.forEach((r) => {
+    const s = r.status.toLowerCase();
+    if (s.indexOf('completed') >= 0) approvedCount++;
+    else if (s.indexOf('declined') < 0 && s.indexOf('rejected') < 0) pendingCount++;
+    else declinedCount++;
+  });
+%>
 
-<head>
-    <title>Land Record</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<div
+  data-page-title="My Purchase Requests"
+  data-page-subtitle="Track outgoing land acquisition requests &amp; seller approvals"
+  data-active-nav="/requested_lands">
 
-    <style>
-        .requestBtn {
-            background-color: #4CAF50;
-            color: white;
-            padding: 8px 16px;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
-            text-align: center;
-        }
+  <%- include('partials/alerts') %>
 
-        .requestBtn:hover {
-            background-color: #45a049;
-        }
-    </style>
-
-</head>
-
-
-<body>
-    <h1 style="color: blue; font-weight: bold;" class="title">
-        All Requested Info
-    </h1>
-
-    <center>
-        <div style=" width: 100%;">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>LandID</th>
-
-                        <th>Seller Cnic</th>
-                        <th>Address</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <% k = 0 %>
-                    <% if (values && values.length > 0) { %>
-                        <% for (var i = 0; i < (values.length / 4); i++) { %>
-                            <tr>
-                                <td>
-                                    <%= values[1 + k] %>
-                                </td>
-                                <td>
-                                    <%= values[0 + k] %>
-                                </td>
-                                <td>
-                                    <%= values[2 + k] %>
-                                </td>
-                                <td>
-                                    <%= values[3 + k] %>
-                                </td>
-                            </tr>
-                            <% k = k + 4 %>
-                        <% } %>
-                    <% } %>
-                </tbody>
-
-            </table>
+  <!-- Status Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="tl-kpi-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="tl-kpi-label mb-1">Pending Review</div>
+          <div class="tl-kpi-value"><%= pendingCount %></div>
         </div>
-    </center>
-    <br><br>
+        <span class="tl-kpi-icon" style="background:#fffbeb;color:#d97706;">
+          <i data-lucide="clock" style="width:22px;height:22px;"></i>
+        </span>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="tl-kpi-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="tl-kpi-label mb-1">Approved Transfers</div>
+          <div class="tl-kpi-value"><%= approvedCount %></div>
+        </div>
+        <span class="tl-kpi-icon" style="background:#ecfdf5;color:#059669;">
+          <i data-lucide="check-circle-2" style="width:22px;height:22px;"></i>
+        </span>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="tl-kpi-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="tl-kpi-label mb-1">Declined</div>
+          <div class="tl-kpi-value"><%= declinedCount %></div>
+        </div>
+        <span class="tl-kpi-icon" style="background:#fef2f2;color:#dc2626;">
+          <i data-lucide="x-circle" style="width:22px;height:22px;"></i>
+        </span>
+      </div>
+    </div>
+  </div>
 
-</body>
+  <!-- Table Card -->
+  <div class="tl-card">
+    <div class="tl-card-header">
+      <div>
+        <h5 class="fw-bold mb-0">Submitted Land Requests</h5>
+        <span class="small text-secondary">Status updates automatically when the seller approves or declines on the ledger.</span>
+      </div>
+      <a href="/display" class="btn btn-sm btn-tl-primary d-inline-flex align-items-center gap-1">
+        <i data-lucide="layout-grid" style="width:14px;height:14px;"></i>
+        <span>Browse Parcels</span>
+      </a>
+    </div>
 
-</html>
+    <div class="tl-card-body tl-table-wrap">
+      <% if (requests.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle tl-datatable">
+            <thead>
+              <tr>
+                <th>Case / Land ID</th>
+                <th>Seller Identity</th>
+                <th>Parcel Address</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% requests.forEach(function (reqItem) {
+                const st = reqItem.status.toLowerCase();
+                let badgeClass = 'tl-badge-amber';
+                let iconName = 'clock';
+                if (st.indexOf('completed') >= 0) {
+                  badgeClass = 'tl-badge-emerald';
+                  iconName = 'check-circle-2';
+                } else if (st.indexOf('pending super admin') >= 0) {
+                  badgeClass = 'tl-badge-blue';
+                  iconName = 'shield-alert';
+                } else if (st.indexOf('declined') < 0 && st.indexOf('rejected') < 0) {
+                  badgeClass = 'tl-badge-amber';
+                  iconName = 'clock';
+                } else {
+                  badgeClass = 'tl-badge-red';
+                  iconName = 'x-circle';
+                }
+              %>
+                <tr>
+                  <td><a href="/workflow/case/<%= reqItem.caseId %>" class="font-mono fw-semibold">#<%= reqItem.caseId %> · <%= reqItem.landId %></a></td>
+                  <td class="fw-semibold"><%= reqItem.seller %></td>
+                  <td class="text-secondary"><%= reqItem.address %></td>
+                  <td>
+                    <span class="tl-badge <%= badgeClass %>">
+                      <i data-lucide="<%= iconName %>" style="width:13px;height:13px;"></i>
+                      <span><%= reqItem.status %></span>
+                    </span>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-center py-5">
+          <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle" style="width:64px;height:64px;background:#f1f5f9;color:#64748b;">
+            <i data-lucide="send" style="width:28px;height:28px;"></i>
+          </div>
+          <h5 class="fw-bold">No Purchase Requests Submitted</h5>
+          <p class="text-secondary small mb-3">Browse available land assets and request to buy a verified parcel.</p>
+          <a href="/display" class="btn btn-tl-primary">Explore Land Registry</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

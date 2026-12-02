@@ -1,0 +1,212 @@
+<% if (isAdmin) { %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parcel <%= land.land_id %> | TerraLedger Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/enterprise.css" />
+</head>
+<body>
+  <main class="container py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <a href="/admin/dashboard" class="d-flex align-items-center gap-2 text-decoration-none text-dark">
+        <span class="tl-brand-mark"><i data-lucide="landmark"></i></span>
+        <span><strong class="font-display">TerraLedger</strong><small class="d-block text-secondary">Super Admin review</small></span>
+      </a>
+      <a href="/admin/dashboard" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+        <i data-lucide="arrow-left"></i><span>Back to Admin dashboard</span>
+      </a>
+    </div>
+<% } %>
+
+<div data-page-title="Parcel Profile — <%= land.land_id %>" data-page-subtitle="Property details, approval history and ledger provenance">
+  <div class="alert alert-warning d-flex align-items-start gap-2">
+    <i data-lucide="info" class="flex-shrink-0"></i>
+    <span>Demo workflow only. This record and its signatures are not official land documents or a legally recognized Inteqal.</span>
+  </div>
+
+  <div class="tl-card mb-4 overflow-hidden">
+    <div class="tl-card-header flex-wrap gap-3">
+      <div>
+        <span class="tl-badge tl-badge-slate mb-2">Parcel <span class="font-mono"><%= land.land_id %></span></span>
+        <h1 class="h4 fw-bold mb-1">Land parcel profile</h1>
+        <div class="text-secondary d-flex align-items-center gap-2">
+          <i data-lucide="map-pin" style="width:16px;height:16px;"></i>
+          <span><%= [land.khatuni, land.mauza, land.tehsil, land.district, 'Punjab', 'Pakistan'].filter(Boolean).join(', ') %></span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="tl-badge <%= Number(land.verification_status) === 1 ? 'tl-badge-emerald' : Number(land.verification_status) === 5 ? 'tl-badge-red' : 'tl-badge-amber' %>">
+          <%= ({0:'Pending Admin review',1:'Published to demo ledger',2:'Rejected',3:'Pending Patwari review',4:'Pending final Admin approval',5:'Decommissioned'})[Number(land.verification_status)] || 'Unknown' %>
+        </span>
+        <a href="<%= isAdmin ? '/admin/dashboard' : (isPatwari ? '/patwari/dashboard' : '/user/dashboard') %>" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-2">
+          <i data-lucide="arrow-left" style="width:15px;height:15px;"></i><span>Back to dashboard</span>
+        </a>
+      </div>
+    </div>
+    <div class="tl-card-body">
+      <div class="row g-3">
+        <div class="col-sm-6 col-xl-3">
+          <div class="tl-kpi-card h-100">
+            <div class="tl-kpi-label">Registered owner</div>
+            <div class="fw-semibold mt-1"><%= land.owner_username || '—' %></div>
+            <% if (isAdmin || isPatwari || isOwner) { %><div class="font-mono small text-secondary"><%= land.user_cnic || '—' %></div><% } %>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="tl-kpi-card h-100"><div class="tl-kpi-label">Land area</div><div class="fw-semibold mt-1"><%= Number(land.land_size || 0).toLocaleString('en-US') %> Sq Ft</div></div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="tl-kpi-card h-100"><div class="tl-kpi-label">Assessed value</div><div class="fw-semibold mt-1">PKR <%= Number(land.land_price || 0).toLocaleString('en-US') %></div></div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="tl-kpi-card h-100"><div class="tl-kpi-label">Submitted</div><div class="fw-semibold mt-1"><%= land.created_at ? new Date(land.created_at).toLocaleDateString() : '—' %></div></div>
+        </div>
+        <div class="col-12">
+          <div class="p-3 rounded-3 bg-light border">
+            <div class="small text-uppercase fw-semibold text-secondary mb-1">Property description</div>
+            <div><%= land.description || 'No description supplied.' %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="tl-card h-100">
+        <div class="tl-card-header">
+          <div><h2 class="h5 fw-bold mb-0">Parcel photos</h2><span class="small text-secondary">Uploaded property evidence</span></div>
+          <span class="tl-badge tl-badge-slate"><%= files.filter((file) => file.file_kind === 'land_photo').length %> photos</span>
+        </div>
+        <div class="tl-card-body">
+          <% const photos = files.filter((file) => file.file_kind === 'land_photo'); %>
+          <% if (photos.length) { %>
+            <div class="row g-3">
+              <% photos.forEach((file) => { %>
+                <div class="col-sm-6">
+                  <a href="/workflow/files/<%= file.file_id %>" target="_blank" rel="noopener noreferrer" class="d-block">
+                    <img src="/workflow/files/<%= file.file_id %>" alt="Photo of parcel <%= land.land_id %>" class="img-fluid w-100 rounded-3 border" style="max-height:260px;object-fit:cover;" loading="lazy" />
+                  </a>
+                  <div class="small text-secondary mt-2"><%= file.original_name %></div>
+                </div>
+              <% }); %>
+            </div>
+          <% } else { %>
+            <div class="text-secondary py-3">No photos are attached to this parcel.</div>
+          <% } %>
+          <% const deed = files.find((file) => file.file_kind === 'land_deed'); %>
+          <% if (deed && (isAdmin || isPatwari || isOwner)) { %>
+            <a href="/workflow/files/<%= deed.file_id %>" class="btn btn-sm btn-outline-primary mt-3 d-inline-flex align-items-center gap-2">
+              <i data-lucide="file-text" style="width:15px;height:15px;"></i><span>Open supporting PDF deed</span>
+            </a>
+          <% } else if (deed) { %>
+            <div class="small text-secondary mt-3"><i data-lucide="lock" style="width:14px;height:14px;"></i> Supporting deed is restricted to the owner and registry reviewers.</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="tl-card h-100">
+        <div class="tl-card-header"><div><h2 class="h5 fw-bold mb-0">Patwari review signature</h2><span class="small text-secondary">Cryptographic integrity of the parcel review</span></div></div>
+        <div class="tl-card-body">
+          <% if (signature) { %>
+            <span class="tl-badge <%= signature.valid ? 'tl-badge-emerald' : 'tl-badge-red' %>"><%= signature.valid ? 'Signature verified' : 'Signature verification failed' %></span>
+            <dl class="row small mt-3 mb-0">
+              <dt class="col-4 text-secondary">Signed</dt><dd class="col-8"><%= new Date(signature.signed_at).toLocaleString() %></dd>
+              <dt class="col-4 text-secondary">Document hash</dt><dd class="col-8 font-mono text-break"><%= signature.document_hash %></dd>
+            </dl>
+            <% if (isAdmin || isPatwari || isOwner) { %>
+              <img class="mt-3 border rounded-2 bg-white" src="/workflow/signatures/<%= signature.signature_id %>/image" alt="Patwari visible signature" style="max-width:260px;max-height:100px;" />
+            <% } else { %>
+              <div class="small text-secondary mt-2">The signature image is restricted to the owner and registry reviewers.</div>
+            <% } %>
+          <% } else { %>
+            <div class="text-secondary">No Patwari signature has been recorded.</div>
+          <% } %>
+          <% if (Number(land.verification_status) === 3 && isPatwari) { %>
+            <a href="/patwari/land/<%= encodeURIComponent(land.land_id) %>/review" class="btn btn-tl-primary mt-3 d-inline-flex align-items-center gap-2">
+              <i data-lucide="pen-line" style="width:16px;height:16px;"></i><span>Review and sign parcel</span>
+            </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tl-card mb-4">
+    <div class="tl-card-header"><div><h2 class="h5 fw-bold mb-0">Ownership transfer history</h2><span class="small text-secondary">Completed buyer/seller stages recorded by this application</span></div></div>
+    <div class="tl-card-body">
+      <% if (transferHistory.length) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Case</th><th>Previous owner</th><th>New owner</th><th>Completed</th></tr></thead>
+            <tbody>
+              <% transferHistory.forEach((transfer) => { %>
+                <tr>
+                  <td class="font-mono">#<%= transfer.case_id %></td>
+                  <td><%= transfer.seller_username || 'Former owner' %></td>
+                  <td class="fw-semibold"><%= transfer.buyer_username || 'New owner' %></td>
+                  <td class="small text-secondary"><%= new Date(transfer.updated_at).toLocaleString() %></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-secondary">No completed ownership transfers are recorded for this parcel.</div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="tl-card h-100">
+        <div class="tl-card-header"><div><h2 class="h5 fw-bold mb-0">Review and request activity</h2><span class="small text-secondary">Application audit events</span></div></div>
+        <div class="tl-card-body">
+          <% if (events.length) { %>
+            <ol class="mb-0 ps-3">
+              <% events.forEach((event) => { %>
+                <li class="mb-3 ps-1">
+                  <div class="fw-semibold"><%= event.action.replace(/_/g, ' ') %></div>
+                  <div class="small text-secondary"><%= event.actor_username || event.actor_role %> · <%= new Date(event.created_at).toLocaleString() %></div>
+                  <% if (event.details_json) { %><div class="small text-secondary mt-1 text-break"><%= event.details_json %></div><% } %>
+                </li>
+              <% }); %>
+            </ol>
+          <% } else { %><div class="text-secondary">No review events have been recorded.</div><% } %>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="tl-card h-100">
+        <div class="tl-card-header"><div><h2 class="h5 fw-bold mb-0">Blockchain provenance</h2><span class="small text-secondary">Immutable Fabric asset history</span></div></div>
+        <div class="tl-card-body">
+          <% if (ledgerHistoryError) { %><div class="alert alert-warning small"><%= ledgerHistoryError %></div><% } %>
+          <% if (ledgerHistory.length) { %>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead><tr><th>Owner</th><th>Address</th><th>Recorded on</th></tr></thead>
+                <tbody>
+                  <% ledgerHistory.forEach((entry) => { %>
+                    <tr><td class="fw-semibold"><%= entry.owner || '—' %></td><td><%= entry.address || '—' %></td><td class="small text-secondary"><%= entry.date || '—' %></td></tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } else if (!ledgerHistoryError) { %><div class="text-secondary">Blockchain provenance is available after this parcel is published.</div><% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (isAdmin) { %>
+  </main>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>if (window.lucide) window.lucide.createIcons();</script>
+</body>
+</html>
+<% } %>

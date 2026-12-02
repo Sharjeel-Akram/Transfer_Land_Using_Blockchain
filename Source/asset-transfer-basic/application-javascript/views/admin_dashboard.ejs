@@ -1,0 +1,1127 @@
+<%
+  const allUsers = Array.isArray(users) ? users : [];
+  const allLands = Array.isArray(lands) ? lands : [];
+  const allTransfers = Array.isArray(transfers) ? transfers : [];
+  const allPropertyCases = Array.isArray(propertyCases) ? propertyCases : [];
+  const patwariUsers = allUsers.filter((u) => String(u.role || '').toLowerCase() === 'patwari');
+  const promotableUsers = allUsers.filter((u) =>
+    String(u.role || '').toLowerCase() === 'creator' && Number(u.is_verified) === 1
+  );
+
+  const pendingUsers = allUsers.filter((u) => Number(u.is_verified) === 0);
+  const pendingLands = allLands.filter((l) => [0, 4].includes(Number(l.verification_status)));
+  const pendingTransfers = allTransfers.filter((t) => Number(t.status) === 0);
+  const pendingPropertyCases = allPropertyCases.filter((c) => c.status === 'admin_review');
+
+  const verifiedUsersCount = allUsers.filter((u) => Number(u.is_verified) === 1).length;
+  const verifiedLandsCount = allLands.filter((l) => Number(l.verification_status) === 1).length;
+  const completedTransfersCount = allTransfers.filter((t) => Number(t.status) === 1).length;
+
+  const totalPending = pendingUsers.length + pendingLands.length + pendingTransfers.length + pendingPropertyCases.length;
+
+  const _errs = (typeof errors !== 'undefined' && errors)
+    ? (Array.isArray(errors) ? errors : (typeof errors === 'string' && errors.trim() ? [errors] : []))
+    : [];
+  const _oks = (typeof success !== 'undefined' && success)
+    ? (Array.isArray(success) ? success : (typeof success === 'string' && success.trim() ? [success] : []))
+    : [];
+%>
+<!DOCTYPE html>
+<html lang="en" data-sa-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Super Admin Command Center — TerraLedger Sovereign</title>
+  <script>
+    (function () {
+      var t = localStorage.getItem('sa-theme') || 'light';
+      document.documentElement.setAttribute('data-sa-theme', t);
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/superadmin.css" />
+</head>
+<body>
+
+  <div class="sa-layout">
+    <!-- Menu Side Drawer -->
+    <aside id="sa-drawer" class="sa-drawer" aria-label="Super Admin Side Drawer">
+      <div class="sa-drawer-header">
+        <a href="/admin/dashboard" class="d-flex align-items-center gap-2 text-decoration-none">
+          <span class="sa-crown-mark">
+            <i data-lucide="crown" style="width:19px;height:19px;"></i>
+          </span>
+          <div class="lh-1">
+            <div class="fw-bold font-display sa-text-strong" style="font-size:0.98rem;">TerraLedger</div>
+            <div class="text-uppercase font-mono" style="font-size:0.63rem;letter-spacing:0.09em;color:var(--sa-gold);">Sovereign Admin</div>
+          </div>
+        </a>
+        <button type="button" id="sa-drawer-close" class="sa-icon-btn d-lg-none p-1" aria-label="Close menu drawer">
+          <i data-lucide="x" style="width:18px;height:18px;"></i>
+        </button>
+      </div>
+
+      <div class="sa-drawer-body">
+        <div class="sa-drawer-section">
+          <div class="sa-drawer-label">Governance Queues</div>
+          <button type="button" class="sa-drawer-link active" data-sa-tab="tab-all">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="layers"></i>
+              <span>Command Overview</span>
+            </span>
+            <span class="sa-count-chip <%= totalPending > 0 ? 'alert-gold' : '' %>"><%= totalPending %></span>
+          </button>
+
+          <button type="button" class="sa-drawer-link" data-sa-tab="tab-users">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="user-check"></i>
+              <span>User Verifications</span>
+            </span>
+            <span class="sa-count-chip <%= pendingUsers.length > 0 ? 'alert-gold' : '' %>"><%= pendingUsers.length %></span>
+          </button>
+
+          <button type="button" class="sa-drawer-link" data-sa-tab="tab-patwari">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="shield-check"></i>
+              <span>Patwari Control</span>
+            </span>
+            <span class="sa-count-chip"><%= patwariUsers.length %></span>
+          </button>
+
+          <button type="button" class="sa-drawer-link" data-sa-tab="tab-lands">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="landmark"></i>
+              <span>Land Approvals</span>
+            </span>
+            <span class="sa-count-chip <%= pendingLands.length > 0 ? 'alert-gold' : '' %>"><%= pendingLands.length %></span>
+          </button>
+
+          <button type="button" class="sa-drawer-link" data-sa-tab="tab-transfers">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="arrow-left-right"></i>
+              <span>Legacy Transfer Queue</span>
+            </span>
+            <span class="sa-count-chip <%= pendingTransfers.length > 0 ? 'alert-gold' : '' %>"><%= pendingTransfers.length %></span>
+          </button>
+
+          <button type="button" class="sa-drawer-link" data-sa-tab="tab-purchase-cases">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="file-signature"></i>
+              <span>Purchase Cases</span>
+            </span>
+            <span class="sa-count-chip <%= pendingPropertyCases.length > 0 ? 'alert-gold' : '' %>"><%= pendingPropertyCases.length %></span>
+          </button>
+
+          <button type="button" class="sa-drawer-link" data-sa-tab="tab-audit">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="scroll-text"></i>
+              <span>All Records Audit</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="sa-drawer-section">
+          <div class="sa-drawer-label">Appearance</div>
+          <div class="px-2">
+            <div class="sa-theme-switch w-100 justify-content-between" role="group" aria-label="Theme Switcher">
+              <button type="button" class="sa-theme-btn flex-fill justify-content-center" data-set-theme="light">
+                <i data-lucide="sun" style="width:14px;height:14px;"></i>
+                <span>Light</span>
+              </button>
+              <button type="button" class="sa-theme-btn flex-fill justify-content-center" data-set-theme="dark">
+                <i data-lucide="moon" style="width:14px;height:14px;"></i>
+                <span>Dark</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sa-drawer-section mb-0">
+          <div class="sa-drawer-label">Quick Navigation</div>
+          <a href="/admin/dashboard" class="sa-drawer-link">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="refresh-cw"></i>
+              <span>Refresh Queues</span>
+            </span>
+          </a>
+          <a href="/login_form" class="sa-drawer-link">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="users"></i>
+              <span>User Portal</span>
+            </span>
+          </a>
+          <a href="/" class="sa-drawer-link">
+            <span class="d-flex align-items-center gap-2">
+              <i data-lucide="globe"></i>
+              <span>Public Home Page</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="sa-drawer-footer">
+        <div class="sa-subbox p-2.5 mb-2 d-flex align-items-center justify-content-between">
+          <div class="min-w-0">
+            <div class="small fw-bold sa-text-strong text-truncate"><%= adminUser || 'superadmin' %></div>
+            <div class="font-mono sa-text-muted" style="font-size:0.7rem;">Sovereign Role</div>
+          </div>
+          <span class="sa-badge sa-badge-emerald">Active</span>
+        </div>
+        <a href="/admin/logout" class="btn btn-sm btn-danger w-100 rounded-3 d-flex align-items-center justify-content-center gap-2 fw-semibold">
+          <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <div id="sa-drawer-backdrop" class="sa-drawer-backdrop"></div>
+
+    <!-- Main Content Column -->
+    <div class="sa-main">
+      <!-- Sovereign Top Command Bar -->
+      <header class="sa-topbar py-3">
+        <div class="container-fluid px-3 px-lg-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <button type="button" id="sa-drawer-toggle" class="sa-icon-btn" aria-label="Toggle side drawer">
+              <i data-lucide="panel-left" style="width:18px;height:18px;"></i>
+              <span class="d-none d-sm-inline">Menu</span>
+            </button>
+            <div class="lh-1">
+              <div class="d-flex align-items-center gap-2">
+                <h1 class="h5 fw-bold mb-0 sa-text-strong font-display">Super Admin Command Center</h1>
+                <span class="sa-badge sa-badge-gold d-none d-md-inline-flex">Sovereign Governance</span>
+              </div>
+              <span class="small font-mono sa-text-muted">Approvals required for Users, Land Issuance &amp; Transfers</span>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2">
+            <div class="sa-theme-switch d-none d-sm-inline-flex" role="group" aria-label="Theme Switcher">
+              <button type="button" class="sa-theme-btn" data-set-theme="light">
+                <i data-lucide="sun" style="width:14px;height:14px;"></i>
+                <span>Light</span>
+              </button>
+              <button type="button" class="sa-theme-btn" data-set-theme="dark">
+                <i data-lucide="moon" style="width:14px;height:14px;"></i>
+                <span>Dark</span>
+              </button>
+            </div>
+
+            <span class="sa-badge <%= totalPending > 0 ? 'sa-badge-gold' : 'sa-badge-emerald' %>">
+              <i data-lucide="<%= totalPending > 0 ? 'bell-ring' : 'check-check' %>" style="width:14px;height:14px;"></i>
+              <span><%= totalPending %> Pending</span>
+            </span>
+
+            <a href="/admin/logout" class="btn btn-sm btn-danger rounded-3 d-inline-flex align-items-center gap-1 fw-semibold">
+              <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+              <span class="d-none d-md-inline">Sign Out</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="container-fluid px-3 px-lg-4 py-4">
+
+        <% if (_errs.length > 0) { %>
+          <div class="alert border-0 rounded-3 mb-4 d-flex align-items-center gap-2" style="background:var(--sa-badge-rose-bg);color:var(--sa-badge-rose-fg);border-left:4px solid var(--sa-rose) !important;">
+            <i data-lucide="alert-triangle" style="width:18px;height:18px;flex-shrink:0;"></i>
+            <div><%= _errs.join(' • ') %></div>
+          </div>
+        <% } %>
+
+        <% if (_oks.length > 0) { %>
+          <div class="alert border-0 rounded-3 mb-4 d-flex align-items-center gap-2" style="background:var(--sa-badge-emerald-bg);color:var(--sa-badge-emerald-fg);border-left:4px solid var(--sa-emerald) !important;">
+            <i data-lucide="check-circle-2" style="width:18px;height:18px;flex-shrink:0;"></i>
+            <div><%= _oks.join(' • ') %></div>
+          </div>
+        <% } %>
+
+        <!-- KPI Command Matrix -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="sa-kpi d-flex align-items-center justify-content-between">
+              <div>
+                <div class="small text-uppercase fw-bold mb-1 sa-text-muted" style="letter-spacing:0.06em;">Pending Users</div>
+                <div class="sa-kpi-val"><%= pendingUsers.length %></div>
+                <div class="small mt-1" style="color:var(--sa-gold);"><%= verifiedUsersCount %> verified active</div>
+              </div>
+              <span class="sa-kpi-icon" style="background:var(--sa-badge-gold-bg);color:var(--sa-gold);">
+                <i data-lucide="user-check" style="width:22px;height:22px;"></i>
+              </span>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+            <div class="sa-kpi d-flex align-items-center justify-content-between">
+              <div>
+                <div class="small text-uppercase fw-bold mb-1 sa-text-muted" style="letter-spacing:0.06em;">Pending Land Additions</div>
+                <div class="sa-kpi-val"><%= pendingLands.length %></div>
+                <div class="small mt-1" style="color:var(--sa-indigo-light);"><%= verifiedLandsCount %> on blockchain</div>
+              </div>
+              <span class="sa-kpi-icon" style="background:var(--sa-badge-indigo-bg);color:var(--sa-indigo);">
+                <i data-lucide="map-pinned" style="width:22px;height:22px;"></i>
+              </span>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+            <div class="sa-kpi d-flex align-items-center justify-content-between">
+              <div>
+                <div class="small text-uppercase fw-bold mb-1 sa-text-muted" style="letter-spacing:0.06em;">Pending Transfers</div>
+                <div class="sa-kpi-val"><%= pendingTransfers.length %></div>
+                <div class="small mt-1" style="color:var(--sa-rose);"><%= completedTransfersCount %> executed</div>
+              </div>
+              <span class="sa-kpi-icon" style="background:var(--sa-badge-rose-bg);color:var(--sa-rose);">
+                <i data-lucide="arrow-left-right" style="width:22px;height:22px;"></i>
+              </span>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+            <div class="sa-kpi d-flex align-items-center justify-content-between">
+              <div>
+                <div class="small text-uppercase fw-bold mb-1 sa-text-muted" style="letter-spacing:0.06em;">Total Approved</div>
+                <div class="sa-kpi-val"><%= verifiedUsersCount + verifiedLandsCount + completedTransfersCount %></div>
+                <div class="small mt-1" style="color:var(--sa-emerald);">Verified governance actions</div>
+              </div>
+              <span class="sa-kpi-icon" style="background:var(--sa-badge-emerald-bg);color:var(--sa-emerald);">
+                <i data-lucide="shield-check" style="width:22px;height:22px;"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Segmented Navigation Tabs -->
+        <div class="mb-4">
+          <div class="sa-nav-pills" role="tablist">
+            <button type="button" class="sa-nav-pill active" data-sa-tab="tab-all">
+              <i data-lucide="layers" style="width:15px;height:15px;"></i>
+              <span>Command Overview</span>
+              <span class="sa-count-chip <%= totalPending > 0 ? 'alert-gold' : '' %>"><%= totalPending %></span>
+            </button>
+            <button type="button" class="sa-nav-pill" data-sa-tab="tab-users">
+              <i data-lucide="users" style="width:15px;height:15px;"></i>
+              <span>User Verifications</span>
+              <span class="sa-count-chip <%= pendingUsers.length > 0 ? 'alert-gold' : '' %>"><%= pendingUsers.length %></span>
+            </button>
+            <button type="button" class="sa-nav-pill" data-sa-tab="tab-patwari">
+              <i data-lucide="shield-check" style="width:15px;height:15px;"></i>
+              <span>Patwari Control</span>
+              <span class="sa-count-chip"><%= patwariUsers.length %></span>
+            </button>
+            <button type="button" class="sa-nav-pill" data-sa-tab="tab-lands">
+              <i data-lucide="landmark" style="width:15px;height:15px;"></i>
+              <span>Land Approvals</span>
+              <span class="sa-count-chip <%= pendingLands.length > 0 ? 'alert-gold' : '' %>"><%= pendingLands.length %></span>
+            </button>
+            <button type="button" class="sa-nav-pill" data-sa-tab="tab-transfers">
+              <i data-lucide="repeat" style="width:15px;height:15px;"></i>
+              <span>Legacy Transfer Queue</span>
+              <span class="sa-count-chip <%= pendingTransfers.length > 0 ? 'alert-gold' : '' %>"><%= pendingTransfers.length %></span>
+            </button>
+            <button type="button" class="sa-nav-pill" data-sa-tab="tab-purchase-cases">
+              <i data-lucide="file-signature" style="width:15px;height:15px;"></i>
+              <span>Purchase Cases</span>
+              <span class="sa-count-chip <%= pendingPropertyCases.length > 0 ? 'alert-gold' : '' %>"><%= pendingPropertyCases.length %></span>
+            </button>
+            <button type="button" class="sa-nav-pill" data-sa-tab="tab-audit">
+              <i data-lucide="scroll-text" style="width:15px;height:15px;"></i>
+              <span>All Records Audit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Overview Telemetry Row -->
+        <div id="overviewBanner" class="row g-4 mb-4">
+          <div class="col-lg-8">
+            <div class="sa-card h-100 p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h5 class="fw-bold sa-text-strong mb-0">Governance Queue Telemetry</h5>
+                  <span class="small sa-text-muted">Pending vs. Approved items across Users, Land Additions, and Transfers</span>
+                </div>
+                <span class="sa-badge sa-badge-indigo">Live Database + Fabric</span>
+              </div>
+              <div style="height:220px;position:relative;">
+                <canvas id="saGovernanceChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="sa-card h-100 p-4 d-flex flex-column justify-content-between">
+              <div>
+                <h5 class="fw-bold sa-text-strong mb-2">Verification Protocol</h5>
+                <p class="small mb-3 sa-text-muted">User onboarding, new land issuance, and transfers require Super Admin sign-off. Patwari account controls are exclusive to this dashboard.</p>
+                <div class="d-flex flex-column gap-2 small">
+                  <div class="p-2.5 sa-subbox">
+                    <strong style="color:var(--sa-gold);">1. User Onboarding:</strong> Users cannot sign in until verified.
+                  </div>
+                  <div class="p-2.5 sa-subbox">
+                    <strong style="color:var(--sa-indigo);">2. Land Issuance:</strong> Commits <code class="sa-code">CreateAsset</code> to Fabric upon approval.
+                  </div>
+                  <div class="p-2.5 sa-subbox">
+                    <strong style="color:var(--sa-rose);">3. Title Transfer:</strong> Executes <code class="sa-code">TransferAsset</code> on Fabric upon approval.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 1: PENDING USER VERIFICATIONS -->
+        <section class="sa-panel mb-4" data-panel="tab-users">
+          <div class="sa-card">
+            <div class="sa-card-header">
+              <div>
+                <h5 class="fw-bold sa-text-strong mb-0 d-flex align-items-center gap-2">
+                  <i data-lucide="user-plus" style="width:18px;height:18px;color:var(--sa-gold);"></i>
+                  <span>Pending User Verifications</span>
+                </h5>
+                <span class="small sa-text-muted">Newly registered citizens cannot log in until approved here.</span>
+              </div>
+              <span class="sa-badge sa-badge-gold"><%= pendingUsers.length %> Awaiting Verification</span>
+            </div>
+
+            <div class="p-3 p-md-4">
+              <% if (pendingUsers.length > 0) { %>
+                <div class="table-responsive">
+                  <table class="table table-hover sa-table sa-datatable">
+                    <thead>
+                      <tr>
+                        <th>Username / Wallet ID</th>
+                        <th>CNIC</th>
+                        <th>Contact</th>
+                        <th>Role</th>
+                        <th>Registered</th>
+                        <th class="text-end">Authorization</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% pendingUsers.forEach(function (u) { %>
+                        <tr>
+                          <td class="fw-bold sa-text-strong"><%= u.username %></td>
+                          <td class="font-mono"><%= u.user_cnic %></td>
+                          <td class="small">
+                            <div><%= u.email || '—' %></div>
+                            <div class="font-mono sa-text-muted"><%= u.mobile || '—' %></div>
+                          </td>
+                          <td><span class="sa-badge sa-badge-indigo"><%= u.role || 'creator' %></span></td>
+                          <td class="font-mono small sa-text-muted"><%= u.created_at ? new Date(u.created_at).toLocaleDateString() : 'Recent' %></td>
+                          <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                              <form action="/admin/verify_user" method="POST" class="d-inline sa-confirm-form"
+                                data-title="Verify User Identity?"
+                                data-text="Approve <%= u.username %> (CNIC: <%= u.user_cnic %>) so they can log in to TerraLedger."
+                                data-btn="Verify User"
+                                data-color="#10b981">
+                                <input type="hidden" name="user_cnic" value="<%= u.user_cnic %>" />
+                                <button type="submit" class="btn btn-sm btn-sa-gold d-inline-flex align-items-center gap-1">
+                                  <i data-lucide="check" style="width:14px;height:14px;"></i>
+                                  <span>Verify</span>
+                                </button>
+                              </form>
+                              <form action="/admin/reject_user" method="POST" class="d-inline sa-confirm-form"
+                                data-title="Reject User Registration?"
+                                data-text="Decline <%= u.username %> (CNIC: <%= u.user_cnic %>)? They will remain blocked from signing in."
+                                data-btn="Reject User"
+                                data-color="#f43f5e">
+                                <input type="hidden" name="user_cnic" value="<%= u.user_cnic %>" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Reject</button>
+                              </form>
+                            </div>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } else { %>
+                <div class="text-center py-4 sa-text-muted">
+                  <i data-lucide="check-circle-2" style="width:28px;height:28px;color:var(--sa-emerald);" class="mb-2"></i>
+                  <div class="fw-semibold sa-text-strong">All User Registrations Verified</div>
+                  <div class="small">No pending user accounts require review right now.</div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: PENDING LAND REGISTRATIONS -->
+        <section class="sa-panel mb-4" data-panel="tab-lands">
+          <div class="sa-card">
+            <div class="sa-card-header">
+              <div>
+                <h5 class="fw-bold sa-text-strong mb-0 d-flex align-items-center gap-2">
+                  <i data-lucide="landmark" style="width:18px;height:18px;color:var(--sa-indigo);"></i>
+                  <span>Pending Land Additions</span>
+                </h5>
+                <span class="small sa-text-muted">Admin forwards each submission to Patwari; only the second Admin approval publishes it to Fabric.</span>
+              </div>
+              <span class="sa-badge sa-badge-indigo"><%= pendingLands.length %> Awaiting Commit</span>
+            </div>
+
+            <div class="p-3 p-md-4">
+              <% if (pendingLands.length > 0) { %>
+                <div class="table-responsive">
+                  <table class="table table-hover sa-table sa-datatable">
+                    <thead>
+                      <tr>
+                        <th>Land ID</th>
+                        <th>Owner / CNIC</th>
+                        <th>Revenue Location</th>
+                        <th>Size (Sq Ft)</th>
+                        <th>Price (PKR)</th>
+                        <th>Review stage</th>
+                        <th class="text-end">Review</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% pendingLands.forEach(function (land) { %>
+                        <tr>
+                          <td><span class="sa-badge sa-badge-indigo font-mono"><%= land.land_id %></span></td>
+                          <td>
+                            <div class="fw-semibold sa-text-strong"><%= land.owner_username || 'Owner' %></div>
+                            <div class="font-mono small sa-text-muted"><%= land.user_cnic %></div>
+                          </td>
+                          <td class="small"><%= land.district %>, <%= land.tehsil %>, Mauza <%= land.mauza %>, Khatuni <%= land.khatuni %></td>
+                          <td class="font-mono"><%= land.land_size %> Sq Ft</td>
+                          <td class="font-mono fw-semibold" style="color:var(--sa-gold);">Rs. <%= land.land_price %></td>
+                          <td><span class="sa-badge <%= Number(land.verification_status) === 4 ? 'sa-badge-gold' : 'sa-badge-indigo' %>"><%= Number(land.verification_status) === 4 ? 'Patwari approved — final Admin review' : 'Awaiting first Admin review' %></span></td>
+                          <td class="sa-review-cell text-end">
+                            <div class="sa-review-actions">
+                              <a href="/workflow/land/<%= encodeURIComponent(land.land_id) %>" class="btn btn-sm btn-outline-secondary sa-review-view" title="View parcel details and history" aria-label="View parcel details and history">
+                                <i data-lucide="eye" class="sa-review-icon" aria-hidden="true"></i>
+                              </a>
+                              <form action="/admin/verify_land" method="POST" class="sa-confirm-form"
+                                data-title="<%= Number(land.verification_status) === 4 ? 'Final approval &amp; publish?' : 'Forward parcel to Patwari?' %>"
+                                data-text="<%= Number(land.verification_status) === 4 ? 'Publish parcel ' + land.land_id + ' to Fabric after checking the Patwari signature?' : 'Send parcel ' + land.land_id + ' to Patwari review. No ledger change happens yet.' %>"
+                                data-btn="<%= Number(land.verification_status) === 4 ? 'Approve &amp; Publish' : 'Forward to Patwari' %>"
+                                data-color="#10b981">
+                                <input type="hidden" name="land_id" value="<%= land.land_id %>" />
+                                <button type="submit" class="btn btn-sm btn-sa-gold sa-review-button sa-review-primary"
+                                  title="<%= Number(land.verification_status) === 4 ? 'Approve and publish parcel' : 'Forward parcel to Patwari' %>"
+                                  aria-label="<%= Number(land.verification_status) === 4 ? 'Approve and publish parcel ' + land.land_id : 'Forward parcel ' + land.land_id + ' to Patwari' %>">
+                                  <i data-lucide="<%= Number(land.verification_status) === 4 ? 'badge-check' : 'send' %>" class="sa-review-icon" aria-hidden="true"></i>
+                                  <span><%= Number(land.verification_status) === 4 ? 'Publish' : 'Forward' %></span>
+                                </button>
+                              </form>
+                              <form action="/admin/reject_land" method="POST" class="sa-confirm-form"
+                                data-title="Reject Land Addition?"
+                                data-text="Reject land record '<%= land.land_id %>'? It will NOT be added to the blockchain."
+                                data-btn="Reject Land"
+                                data-color="#f43f5e">
+                                <input type="hidden" name="land_id" value="<%= land.land_id %>" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger sa-review-button sa-review-reject">
+                                  <i data-lucide="x" class="sa-review-icon" aria-hidden="true"></i>
+                                  <span>Reject</span>
+                                </button>
+                              </form>
+                            </div>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } else { %>
+                <div class="text-center py-4 sa-text-muted">
+                  <i data-lucide="check-circle-2" style="width:28px;height:28px;color:var(--sa-emerald);" class="mb-2"></i>
+                  <div class="fw-semibold sa-text-strong">No Pending Land Submissions</div>
+                  <div class="small">All submitted land parcels have been reviewed.</div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: PENDING LAND TRANSFERS -->
+        <section class="sa-panel mb-4" data-panel="tab-transfers">
+          <div class="sa-card">
+            <div class="sa-card-header">
+              <div>
+                <h5 class="fw-bold sa-text-strong mb-0 d-flex align-items-center gap-2">
+                  <i data-lucide="arrow-left-right" style="width:18px;height:18px;color:var(--sa-rose);"></i>
+                  <span>Pending Land Ownership Transfers</span>
+                </h5>
+                <span class="small sa-text-muted">Legacy unsigned requests cannot transfer ownership. New purchases must use the signed case queue.</span>
+              </div>
+              <span class="sa-badge sa-badge-rose"><%= pendingTransfers.length %> Awaiting Execution</span>
+            </div>
+
+            <div class="p-3 p-md-4">
+              <% if (pendingTransfers.length > 0) { %>
+                <div class="table-responsive">
+                  <table class="table table-hover sa-table sa-datatable">
+                    <thead>
+                      <tr>
+                        <th>Transfer #</th>
+                        <th>Land ID</th>
+                        <th>Current Owner</th>
+                        <th>Proposed New Owner</th>
+                        <th>Requested</th>
+                        <th class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% pendingTransfers.forEach(function (tr) { %>
+                        <tr>
+                          <td class="font-mono">#<%= tr.transfer_id %></td>
+                          <td><span class="sa-badge sa-badge-indigo font-mono"><%= tr.land_id %></span></td>
+                          <td>
+                            <div class="fw-semibold sa-text-strong"><%= tr.current_owner %></div>
+                            <div class="font-mono small sa-text-muted"><%= tr.current_owner_cnic %></div>
+                          </td>
+                          <td><span class="sa-badge sa-badge-emerald fw-semibold"><%= tr.new_owner %></span></td>
+                          <td class="font-mono small sa-text-muted"><%= tr.created_at ? new Date(tr.created_at).toLocaleString() : 'Recent' %></td>
+                          <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                              <form action="/admin/reject_transfer" method="POST" class="d-inline sa-confirm-form"
+                                data-title="Reject Land Transfer?"
+                                data-text="Decline ownership transfer #<%= tr.transfer_id %> for '<%= tr.land_id %>'?"
+                                data-btn="Reject Transfer"
+                                data-color="#f43f5e">
+                                <input type="hidden" name="transfer_id" value="<%= tr.transfer_id %>" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Reject</button>
+                              </form>
+                            </div>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } else { %>
+                <div class="text-center py-4 sa-text-muted">
+                  <i data-lucide="check-circle-2" style="width:28px;height:28px;color:var(--sa-emerald);" class="mb-2"></i>
+                  <div class="fw-semibold sa-text-strong">No Pending Transfer Requests</div>
+                  <div class="small">All ownership transfer requests have been processed.</div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </section>
+
+        <section class="sa-panel mb-4 d-none" data-panel="tab-purchase-cases">
+          <div class="sa-card">
+            <div class="sa-card-header">
+              <div>
+                <h5 class="fw-bold sa-text-strong mb-0">Purchase Requests Awaiting Super Admin</h5>
+                <span class="small sa-text-muted">Review buyer identity and parcel documents here. The seller remains anonymous to the buyer until this decision is made.</span>
+              </div>
+              <span class="sa-badge sa-badge-gold"><%= pendingPropertyCases.length %> Awaiting Review</span>
+            </div>
+            <div class="p-3 p-md-4">
+              <% if (pendingPropertyCases.length > 0) { %>
+                <div class="table-responsive">
+                  <table class="table table-hover sa-table align-middle">
+                    <thead><tr><th>Case</th><th>Parcel</th><th>Seller</th><th>Buyer identity</th><th>Requested</th><th class="text-end">Decision</th></tr></thead>
+                    <tbody>
+                      <% pendingPropertyCases.forEach((item) => { %>
+                        <tr>
+                          <td class="font-mono">#<%= item.case_id %></td>
+                          <td><span class="sa-badge sa-badge-indigo"><%= item.land_id %></span><div class="small sa-text-muted"><%= [item.mauza, item.tehsil, item.district].filter(Boolean).join(', ') %></div></td>
+                          <td><%= item.seller_username || 'Unknown' %></td>
+                          <td><strong><%= item.buyer_username || 'Unknown' %></strong><div class="font-mono small sa-text-muted"><%= item.buyer_cnic %></div></td>
+                          <td class="small"><%= new Date(item.created_at).toLocaleString() %></td>
+                          <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                              <a href="/workflow/case/<%= item.case_id %>" class="btn btn-sm btn-outline-secondary">Review documents</a>
+                              <form action="/workflow/case/<%= item.case_id %>/admin-decision" method="POST" class="d-inline">
+                                <input type="hidden" name="decision" value="approve" />
+                                <button type="submit" class="btn btn-sm btn-sa-gold">Approve</button>
+                              </form>
+                              <form action="/workflow/case/<%= item.case_id %>/admin-decision" method="POST" class="d-inline">
+                                <input type="hidden" name="decision" value="reject" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                              </form>
+                            </div>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } else { %>
+                <div class="py-4 text-center sa-text-muted">No purchase requests are waiting for Admin review.</div>
+              <% } %>
+            </div>
+          </div>
+        </section>
+
+        <section class="sa-panel d-none" data-panel="tab-patwari">
+          <div class="row g-4">
+            <div class="col-xl-5">
+              <div class="sa-card p-3 p-md-4 h-100">
+                <h5 class="fw-bold sa-text-strong mb-1">Appoint a Patwari</h5>
+                <p class="small sa-text-muted mb-3">Only the Super Admin can create a Patwari account.</p>
+                <form action="/admin/patwari/create" method="POST" class="d-grid gap-3">
+                  <div>
+                    <label class="form-label small fw-semibold" for="patwari-username">Username</label>
+                    <input id="patwari-username" class="form-control" name="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9._-]+" required />
+                  </div>
+                  <div>
+                    <label class="form-label small fw-semibold" for="patwari-cnic">CNIC</label>
+                    <input id="patwari-cnic" class="form-control" name="user_cnic" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" required />
+                  </div>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold" for="patwari-email">Email (optional)</label>
+                      <input id="patwari-email" class="form-control" type="email" name="email" maxlength="150" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-semibold" for="patwari-mobile">Mobile (optional)</label>
+                      <input id="patwari-mobile" class="form-control" name="mobile" inputmode="numeric" maxlength="20" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="form-label small fw-semibold" for="patwari-password">Initial password</label>
+                    <input id="patwari-password" class="form-control" type="password" name="password" minlength="8" autocomplete="new-password" required />
+                  </div>
+                  <button type="submit" class="btn btn-sa-gold">Create Patwari Account</button>
+                </form>
+
+                <hr class="my-4" />
+                <h6 class="fw-bold sa-text-strong mb-1">Promote an active citizen</h6>
+                <p class="small sa-text-muted mb-3">Only active Creator accounts can be promoted.</p>
+                <% if (promotableUsers.length > 0) { %>
+                  <form action="/admin/patwari/promote" method="POST" class="d-flex flex-column flex-sm-row gap-2">
+                    <select class="form-select" name="user_cnic" required>
+                      <option value="">Select a citizen account</option>
+                      <% promotableUsers.forEach((u) => { %>
+                        <option value="<%= u.user_cnic %>"><%= u.username %> — <%= u.user_cnic %> (<%= u.role %>)</option>
+                      <% }); %>
+                    </select>
+                    <button type="submit" class="btn btn-outline-warning text-nowrap">Promote</button>
+                  </form>
+                <% } else { %>
+                  <div class="small sa-text-muted">No active citizen accounts are available to promote.</div>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="col-xl-7">
+              <div class="sa-card p-3 p-md-4 h-100">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                  <div>
+                    <h5 class="fw-bold sa-text-strong mb-0">Patwari Accounts</h5>
+                    <span class="small sa-text-muted">Manage account status and access.</span>
+                  </div>
+                  <span class="sa-badge sa-badge-indigo"><%= patwariUsers.length %> total</span>
+                </div>
+                <% if (patwariUsers.length > 0) { %>
+                  <div class="table-responsive">
+                    <table class="table table-hover sa-table align-middle">
+                      <thead>
+                        <tr><th>Account</th><th>Status</th><th>Controls</th></tr>
+                      </thead>
+                      <tbody>
+                        <% patwariUsers.forEach((u) => {
+                          const active = Number(u.is_verified) === 1;
+                        %>
+                          <tr>
+                            <td>
+                              <div class="fw-semibold sa-text-strong"><%= u.username %></div>
+                              <div class="small font-mono sa-text-muted"><%= u.user_cnic %></div>
+                            </td>
+                            <td>
+                              <% if (active) { %>
+                                <span class="sa-badge sa-badge-emerald">Active</span>
+                              <% } else { %>
+                                <span class="sa-badge sa-badge-rose">Suspended / inactive</span>
+                              <% } %>
+                            </td>
+                            <td style="min-width:420px;">
+                              <div class="d-flex flex-wrap align-items-center gap-2">
+                                <form action="<%= active ? '/admin/patwari/suspend' : '/admin/patwari/activate' %>" method="POST" class="d-inline-flex">
+                                  <input type="hidden" name="user_cnic" value="<%= u.user_cnic %>" />
+                                  <button type="submit" class="btn btn-sm <%= active ? 'btn-outline-danger' : 'btn-outline-success' %> d-inline-flex align-items-center gap-1">
+                                    <i data-lucide="<%= active ? 'user-round-x' : 'user-round-check' %>" style="width:14px;height:14px;"></i>
+                                    <%= active ? 'Suspend access' : 'Activate access' %>
+                                  </button>
+                                </form>
+                                <form action="/admin/patwari/reset_password" method="POST" class="d-flex gap-1 flex-grow-1" style="min-width:250px;max-width:380px;">
+                                  <input type="hidden" name="user_cnic" value="<%= u.user_cnic %>" />
+                                  <input class="form-control form-control-sm" type="password" name="new_password" minlength="8" placeholder="Set a new password" aria-label="New Patwari password" autocomplete="new-password" required />
+                                  <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap d-inline-flex align-items-center gap-1">
+                                    <i data-lucide="key-round" style="width:14px;height:14px;"></i><span>Reset</span>
+                                  </button>
+                                </form>
+                                <div class="d-flex flex-wrap gap-2">
+                                  <form action="/admin/patwari/demote" method="POST" class="sa-confirm-form"
+                                    data-title="Demote this Patwari?"
+                                    data-text="This changes the account to a regular Creator account."
+                                    data-btn="Demote"
+                                    data-color="#d97706">
+                                    <input type="hidden" name="user_cnic" value="<%= u.user_cnic %>" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center gap-1"><i data-lucide="user-round-minus" style="width:14px;height:14px;"></i><span>Demote</span></button>
+                                  </form>
+                                  <form action="/admin/patwari/delete" method="POST" class="sa-confirm-form"
+                                    data-title="Delete this Patwari account?"
+                                    data-text="The database account will be removed. This action cannot be undone."
+                                    data-btn="Delete account"
+                                    data-color="#f43f5e">
+                                    <input type="hidden" name="user_cnic" value="<%= u.user_cnic %>" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"><i data-lucide="trash-2" style="width:14px;height:14px;"></i><span>Delete</span></button>
+                                  </form>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        <% }); %>
+                      </tbody>
+                    </table>
+                  </div>
+                <% } else { %>
+                  <div class="text-center py-5 sa-text-muted">No Patwari accounts exist yet. Create one using the appointment form.</div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: COMPLETE AUDIT REGISTRY -->
+        <section class="sa-panel d-none" data-panel="tab-audit">
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="sa-card p-3 p-md-4">
+                <h5 class="fw-bold sa-text-strong mb-3">All Registered Users (<%= allUsers.length %>)</h5>
+                <div class="table-responsive">
+                  <table class="table table-hover sa-table sa-datatable">
+                    <thead>
+                      <tr>
+                        <th>Username</th>
+                        <th>CNIC</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% allUsers.forEach(function (u) {
+                        const st = Number(u.is_verified);
+                      %>
+                        <tr>
+                          <td class="fw-semibold sa-text-strong"><%= u.username %></td>
+                          <td class="font-mono"><%= u.user_cnic %></td>
+                          <td><%= u.role || 'creator' %></td>
+                          <td>
+                            <% if (st === 1) { %>
+                              <span class="sa-badge sa-badge-emerald">Verified</span>
+                            <% } else if (st === 2) { %>
+                              <span class="sa-badge sa-badge-rose">Rejected</span>
+                            <% } else { %>
+                              <span class="sa-badge sa-badge-gold">Pending</span>
+                            <% } %>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="sa-card p-3 p-md-4">
+                <h5 class="fw-bold sa-text-strong mb-3">All Land Records (<%= allLands.length %>)</h5>
+                <div class="table-responsive">
+                  <table class="table table-hover sa-table sa-datatable">
+                    <thead>
+                      <tr>
+                        <th>Land ID</th>
+                        <th>Owner CNIC</th>
+                        <th>Location</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th class="text-end">View</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% allLands.forEach(function (l) {
+                        const st = Number(l.verification_status);
+                      %>
+                        <tr>
+                          <td class="font-mono sa-text-strong"><%= l.land_id %></td>
+                          <td class="font-mono"><%= l.user_cnic %></td>
+                          <td><%= l.district %>, <%= l.tehsil %>, Mauza <%= l.mauza %></td>
+                          <td class="font-mono">Rs. <%= l.land_price %></td>
+                          <td>
+                            <% if (st === 1) { %>
+                              <span class="sa-badge sa-badge-emerald">Committed</span>
+                            <% } else if (st === 2) { %>
+                              <span class="sa-badge sa-badge-rose">Rejected</span>
+                            <% } else if (st === 5) { %>
+                              <span class="sa-badge sa-badge-indigo">Decommissioned</span>
+                            <% } else { %>
+                              <span class="sa-badge sa-badge-gold">Pending</span>
+                            <% } %>
+                          </td>
+                          <td class="text-end">
+                            <a href="/workflow/land/<%= encodeURIComponent(l.land_id) %>" class="btn btn-sm btn-outline-secondary" title="View parcel details and history" aria-label="View parcel details and history">
+                              <i data-lucide="eye" style="width:15px;height:15px;"></i>
+                            </a>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="sa-card p-3 p-md-4">
+                <h5 class="fw-bold sa-text-strong mb-3">All Transfer Requests (<%= allTransfers.length %>)</h5>
+                <div class="table-responsive">
+                  <table class="table table-hover sa-table sa-datatable">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Land ID</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% allTransfers.forEach(function (t) {
+                        const st = Number(t.status);
+                      %>
+                        <tr>
+                          <td class="font-mono">#<%= t.transfer_id %></td>
+                          <td class="font-mono sa-text-strong"><%= t.land_id %></td>
+                          <td><%= t.current_owner %></td>
+                          <td><%= t.new_owner %></td>
+                          <td>
+                            <% if (st === 1) { %>
+                              <span class="sa-badge sa-badge-emerald">Executed</span>
+                            <% } else if (st === 2) { %>
+                              <span class="sa-badge sa-badge-rose">Rejected</span>
+                            <% } else { %>
+                              <span class="sa-badge sa-badge-gold">Pending</span>
+                            <% } %>
+                          </td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script id="sa-chart-json" type="application/json"><%- JSON.stringify({
+    pendingUsers: pendingUsers.length,
+    verifiedUsers: verifiedUsersCount,
+    pendingLands: pendingLands.length,
+    verifiedLands: verifiedLandsCount,
+    pendingTransfers: pendingTransfers.length,
+    completedTransfers: completedTransfersCount
+  }) %></script>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.lucide) window.lucide.createIcons();
+
+      // 1. DataTables Init
+      if (window.jQuery && window.jQuery.fn.DataTable) {
+        window.jQuery('.sa-datatable').DataTable({
+          pageLength: 8,
+          order: [],
+          language: {
+            search: '',
+            searchPlaceholder: 'Search records...'
+          }
+        });
+      }
+
+      // 2. Side Drawer Controls (Desktop collapse + Mobile overlay drawer)
+      const drawer = document.getElementById('sa-drawer');
+      const backdrop = document.getElementById('sa-drawer-backdrop');
+      const toggleBtn = document.getElementById('sa-drawer-toggle');
+      const closeBtn = document.getElementById('sa-drawer-close');
+
+      function closeMobileDrawer() {
+        if (drawer) drawer.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          if (window.innerWidth < 992) {
+            if (drawer) drawer.classList.toggle('open');
+            if (backdrop) backdrop.classList.toggle('open');
+          } else {
+            document.body.classList.toggle('sa-drawer-collapsed');
+          }
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeMobileDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeMobileDrawer);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeMobileDrawer();
+      });
+
+      // 3. Synced Tab + Drawer Navigation
+      const tabTriggers = document.querySelectorAll('[data-sa-tab]');
+      const panels = document.querySelectorAll('.sa-panel');
+      const overviewBanner = document.getElementById('overviewBanner');
+
+      function activateTab(target) {
+        tabTriggers.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.saTab === target);
+        });
+
+        if (target === 'tab-all') {
+          if (overviewBanner) overviewBanner.classList.remove('d-none');
+          panels.forEach((panel) => {
+            if (panel.dataset.panel === 'tab-audit' || panel.dataset.panel === 'tab-patwari' || panel.dataset.panel === 'tab-purchase-cases') panel.classList.add('d-none');
+            else panel.classList.remove('d-none');
+          });
+        } else {
+          if (overviewBanner) overviewBanner.classList.add('d-none');
+          panels.forEach((panel) => {
+            panel.classList.toggle('d-none', panel.dataset.panel !== target);
+          });
+        }
+
+        if (window.innerWidth < 992) {
+          closeMobileDrawer();
+        }
+      }
+
+      tabTriggers.forEach(function (trigger) {
+        trigger.addEventListener('click', function () {
+          activateTab(trigger.dataset.saTab);
+        });
+      });
+
+      // 4. Theme-Aware Chart.js Governance Telemetry
+      let govChart = null;
+      const chartDataEl = document.getElementById('sa-chart-json');
+      const canvas = document.getElementById('saGovernanceChart');
+
+      function renderChart(theme) {
+        if (!chartDataEl || !canvas || !window.Chart) return;
+        const d = JSON.parse(chartDataEl.textContent || '{}');
+        const isDark = theme === 'dark';
+        const labelColor = isDark ? '#cbd5e1' : '#334155';
+        const tickColor = isDark ? '#94a3b8' : '#64748b';
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : '#f1f5f9';
+
+        if (govChart) govChart.destroy();
+        govChart = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: ['Users', 'Land Parcels', 'Transfers'],
+            datasets: [
+              {
+                label: 'Pending Approval',
+                data: [d.pendingUsers || 0, d.pendingLands || 0, d.pendingTransfers || 0],
+                backgroundColor: isDark ? '#f59e0b' : '#d97706',
+                borderRadius: 8
+              },
+              {
+                label: 'Verified / Executed',
+                data: [d.verifiedUsers || 0, d.verifiedLands || 0, d.completedTransfers || 0],
+                backgroundColor: isDark ? '#6366f1' : '#4f46e5',
+                borderRadius: 8
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: labelColor }
+              }
+            },
+            scales: {
+              x: {
+                ticks: { color: labelColor },
+                grid: { display: false }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: tickColor, stepSize: 1 },
+                grid: { color: gridColor }
+              }
+            }
+          }
+        });
+      }
+
+      // 5. Light / Dark Theme Switcher
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-sa-theme', theme);
+        localStorage.setItem('sa-theme', theme);
+        document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.setTheme === theme);
+        });
+        renderChart(theme);
+      }
+
+      applyTheme(document.documentElement.getAttribute('data-sa-theme') || 'light');
+
+      document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyTheme(btn.dataset.setTheme);
+        });
+      });
+
+      // 6. Theme-Aware SweetAlert2 Confirmation on Governance Actions
+      document.querySelectorAll('.sa-confirm-form').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+          if (form.dataset.confirmed === 'true') return;
+          e.preventDefault();
+          const isDark = document.documentElement.getAttribute('data-sa-theme') === 'dark';
+          Swal.fire({
+            background: isDark ? '#0f1626' : '#ffffff',
+            color: isDark ? '#f1f5f9' : '#0f172a',
+            title: form.dataset.title || 'Confirm Action',
+            text: form.dataset.text || 'Proceed with this governance decision?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: form.dataset.color || '#4f46e5',
+            cancelButtonColor: isDark ? '#334155' : '#94a3b8',
+            confirmButtonText: form.dataset.btn || 'Confirm'
+          }).then(function (res) {
+            if (res.isConfirmed) {
+              form.dataset.confirmed = 'true';
+              const btn = form.querySelector('button[type="submit"]');
+              if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Working...';
+              }
+              form.submit();
+            }
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

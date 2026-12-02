@@ -1,186 +1,205 @@
-<!DOCTYPE html>
-<html lang="en">
+<div data-layout="auth" class="tl-auth-card">
+  <div class="row g-0">
+    <!-- Left Onboarding Panel -->
+    <div class="col-lg-4 tl-auth-aside d-none d-lg-flex">
+      <div class="position-relative" style="z-index:2;">
+        <span class="tl-badge tl-badge-emerald mb-4">
+          <i data-lucide="user-plus" style="width:14px;height:14px;"></i>
+          Citizen &amp; Owner Onboarding
+        </span>
+        <h2 class="fw-bold fs-2 mb-3">Enroll Your Blockchain Identity</h2>
+        <p class="small mb-4" style="color:#cbd5e1;line-height:1.7;">
+          Registration provisions a unique X.509 cryptographic identity through the Hyperledger Fabric Certificate Authority and binds it to your national CNIC.
+        </p>
+      </div>
 
-<head>
-    <title>SignUp</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!--===============================================================================================-->
-    <link rel="icon" type="image/png" href="login_stylesheet/images/icons/favicon.ico" />
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/bootstrap/css/bootstrap.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/fonts/iconic/css/material-design-iconic-font.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/animate/animate.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/css-hamburgers/hamburgers.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/animsition/css/animsition.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/select2/select2.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/daterangepicker/daterangepicker.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/css/util.css">
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/css/main.css">
-    <!--===============================================================================================-->
-</head>
+      <div class="position-relative d-flex flex-column gap-3 small" style="z-index:2;">
+        <div class="d-flex align-items-start gap-2">
+          <i data-lucide="check-circle-2" style="width:17px;height:17px;color:#34d399;flex-shrink:0;margin-top:2px;"></i>
+          <span style="color:#e2e8f0;">Unique Wallet Identity stored in Org1MSP</span>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+          <i data-lucide="check-circle-2" style="width:17px;height:17px;color:#34d399;flex-shrink:0;margin-top:2px;"></i>
+          <span style="color:#e2e8f0;">Scrypt-salted password protection</span>
+        </div>
+        <div class="d-flex align-items-start gap-2">
+          <i data-lucide="check-circle-2" style="width:17px;height:17px;color:#34d399;flex-shrink:0;margin-top:2px;"></i>
+          <span style="color:#e2e8f0;">Instant access to browse, register &amp; transfer parcels</span>
+        </div>
+      </div>
+    </div>
 
-<body>
-    <%if(errors.length> 0) {%>
-        <% for (var i=0; i < errors.length; i++) {%>
-            <div class="alert alert-danger">
-                <%=errors[i]%>
+    <!-- Right Registration Form -->
+    <div class="col-lg-8 p-4 p-md-5">
+      <div class="mb-4">
+        <span class="text-uppercase fw-bold text-success small" style="letter-spacing:0.08em;">Account Registration</span>
+        <h2 class="fw-bold fs-3 mt-1 mb-1">Create TerraLedger Account</h2>
+        <p class="text-secondary small mb-0">Complete all verified fields below to generate your Fabric wallet credentials.</p>
+      </div>
+
+      <%- include('partials/alerts') %>
+
+      <form action="/register_user" method="POST" id="registration" data-enterprise-form novalidate>
+        <div class="tl-validation-summary"></div>
+
+        <div class="row g-3">
+          <div class="col-md-6 tl-field-group">
+            <label class="tl-form-label" for="userId">Full Name / Identity ID <span class="tl-required">*</span></label>
+            <div class="tl-input-group">
+              <span class="tl-input-icon"><i data-lucide="user" style="width:17px;height:17px;"></i></span>
+              <input
+                type="text"
+                id="userId"
+                name="userId"
+                class="form-control tl-form-control tl-input-with-icon"
+                placeholder="e.g. JawadAhmed"
+                data-validate="required|username"
+              />
             </div>
-            <%}%>
-                <%}%>
+            <div class="tl-field-error" id="userId-error"></div>
+            <div class="tl-field-hint">Used as your Fabric wallet ID (letters/numbers, no spaces).</div>
+          </div>
 
-                    <%if(success.length> 0) {%>
-                        <div class="alert alert-success">
-                            <%=success%>
-                        </div>
-                        <%}%>
-                            <%# To check server-side validations, remove needs-validation class temporarily%>
-                                <div class="container" style="margin-top: -3.9%;">
-                                    <div class="limiter">
-                                        <div class="container-login100">
-                                            <div class="wrap-login100 p-l-55 p-r-55 p-t-20 p-b-35">
-                                                <form action="/register_user" method="POST" id='registration'
-                                                    class="login100-form validate-form">
-                                                    <span class="login100-form-title p-b-5">
-                                                        SignUp
-                                                    </span>
+          <div class="col-md-6 tl-field-group">
+            <label class="tl-form-label" for="cnic">
+              <span>CNIC Number <span class="tl-required">*</span></span>
+              <span id="regCnicPreview" class="font-mono small text-secondary">XXXXX-XXXXXXX-X</span>
+            </label>
+            <div class="tl-input-group">
+              <span class="tl-input-icon"><i data-lucide="credit-card" style="width:17px;height:17px;"></i></span>
+              <input
+                type="text"
+                id="cnic"
+                name="cnic"
+                maxlength="13"
+                inputmode="numeric"
+                class="form-control tl-form-control tl-input-with-icon font-mono"
+                placeholder="3520212345671"
+                data-normalize="cnic"
+                data-preview-target="#regCnicPreview"
+                data-validate="required|cnic"
+              />
+            </div>
+            <div class="tl-field-error" id="cnic-error"></div>
+          </div>
 
-                                                    <div class="wrap-input100 validate-input m-b-5 "
-                                                        data-validate="Username is reauired">
-                                                        <span class="label-input100 m-b-5">Full Name</span>
-                                                        <input class="input100" type="text" name="userId" id="userId"
-                                                            placeholder="Type your Full Name">
-                                                        <span class="focus-input100" data-symbol="&#xf206;"></span>
-                                                    </div>
+          <div class="col-md-6 tl-field-group">
+            <label class="tl-form-label" for="email">Email Address <span class="tl-required">*</span></label>
+            <div class="tl-input-group">
+              <span class="tl-input-icon"><i data-lucide="mail" style="width:17px;height:17px;"></i></span>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-control tl-form-control tl-input-with-icon"
+                placeholder="name@example.com"
+                data-validate="required|email"
+              />
+            </div>
+            <div class="tl-field-error" id="email-error"></div>
+          </div>
 
-                                                    <div class="wrap-input100 validate-input m-b-5"
-                                                        data-validate="Username is reauired">
-                                                        <span class="label-input100 m-b-5">CNIC</span>
-                                                        <input class="input100" type="text" id="cnic" name="cnic"
-                                                            placeholder="12345XXXXXXXX">
-                                                        <span class="focus-input100" data-symbol="&#xf206;"></span>
-                                                        <p style="color: red;" class="validation-message"
-                                                            id="cnic-error"></p>
-                                                    </div>
-                                                    <div class="invalid-feedback">
-                                                        Please enter user cnic
-                                                    </div>
-                                                    <select hidden class="form-control" name="role" id="role">
-                                                        <option value="creator" selected>Creator</option>
-                                                        <!-- <option value="reader">Reader</option> -->
-                                                    </select>
+          <div class="col-md-6 tl-field-group">
+            <label class="tl-form-label" for="mobile">Mobile Number <span class="tl-required">*</span></label>
+            <div class="tl-input-group">
+              <span class="tl-input-icon"><i data-lucide="smartphone" style="width:17px;height:17px;"></i></span>
+              <input
+                type="text"
+                id="mobile"
+                name="mobile"
+                maxlength="11"
+                inputmode="numeric"
+                class="form-control tl-form-control tl-input-with-icon font-mono"
+                placeholder="03001234567"
+                data-normalize="digits"
+                data-validate="required|mobile"
+              />
+            </div>
+            <div class="tl-field-error" id="mobile-error"></div>
+          </div>
 
-                                                    <div class="wrap-input100 validate-input m-b-5"
-                                                        data-validate="Username is reauired">
-                                                        <span class="label-input100 m-b-5">Email Address</span>
-                                                        <input class="input100" type="email" name="email"
-                                                            placeholder="abc@xyz.com">
-                                                        <span class="focus-input100" data-symbol="&#xf206;"></span>
-                                                    </div>
+          <div class="col-12 tl-field-group">
+            <label class="tl-form-label" for="role">Registry Role <span class="tl-required">*</span></label>
+            <select class="form-select tl-form-control" name="role" id="role" data-validate="required">
+              <option value="creator" selected>Creator / Land Owner (Register &amp; Transfer Assets)</option>
+              <option value="reader">Reader (Verify &amp; Inspect Assets Only)</option>
+            </select>
+            <div class="tl-field-error" id="role-error"></div>
+          </div>
 
-                                                    <div class="wrap-input100 validate-input m-b-5"
-                                                        data-validate="Username is reauired">
-                                                        <span class="label-input100 m-b-5">Mobile Number</span>
-                                                        <input class="input100" type="text" id="mobile" name="mobile"
-                                                            placeholder="03XXXXXXXXX">
-                                                        <span class="focus-input100" data-symbol="&#xf206;"></span>
-                                                        <p style="color: red;" class="validation-message"
-                                                            id="mobile-error"></p>
-                                                    </div>
+          <div class="col-md-6 tl-field-group">
+            <label class="tl-form-label" for="password">Password <span class="tl-required">*</span></label>
+            <div class="tl-input-group">
+              <span class="tl-input-icon"><i data-lucide="lock" style="width:17px;height:17px;"></i></span>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-control tl-form-control tl-input-with-icon pe-5"
+                placeholder="Create a strong password"
+                data-strength-target="#regPwStrength"
+                data-validate="required|password"
+              />
+              <button type="button" class="tl-pw-toggle" data-target="password" aria-label="Show password">
+                <i data-lucide="eye" style="width:17px;height:17px;"></i>
+              </button>
+            </div>
+            <div class="tl-strength-meter">
+              <div id="regPwStrength" class="tl-strength-bar"></div>
+            </div>
+            <div id="regPwStrength-label" class="tl-field-hint">Min 8 chars, 1 letter &amp; 1 number</div>
+            <div class="tl-field-error" id="password-error"></div>
+          </div>
 
-                                                    <div class="wrap-input100 validate-input "
-                                                        data-validate="Password is required">
-                                                        <span class="label-input100 m-b-5">Password</span>
-                                                        <input class="input100" type="password" id="password"
-                                                            name="password" id="password"
-                                                            placeholder="Type your password">
-                                                        <span class="focus-input100" data-symbol="&#xf190;"></span>
-                                                        <p style="color: red;" class="validation-message"
-                                                            id="password-error"></p>
-                                                    </div>
+          <div class="col-md-6 tl-field-group">
+            <label class="tl-form-label" for="confirmPassword">Confirm Password <span class="tl-required">*</span></label>
+            <div class="tl-input-group">
+              <span class="tl-input-icon"><i data-lucide="shield" style="width:17px;height:17px;"></i></span>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                class="form-control tl-form-control tl-input-with-icon pe-5"
+                placeholder="Re-enter password"
+                data-validate="required|match:password"
+                data-msg-match="Passwords do not match."
+              />
+              <button type="button" class="tl-pw-toggle" data-target="confirmPassword" aria-label="Show confirm password">
+                <i data-lucide="eye" style="width:17px;height:17px;"></i>
+              </button>
+            </div>
+            <div class="tl-field-error" id="confirmPassword-error"></div>
+          </div>
 
-                                                    <div class="container-login100-form-btn p-t-15 p-b-5">
-                                                        <div class="wrap-login100-form-btn">
-                                                            <div class="login100-form-bgbtn"></div>
-                                                            <button class="login100-form-btn" type="submit">
-                                                                SignUp
-                                                            </button>
-                                                        </div>
-                                                    </div>
+          <div class="col-12 tl-field-group mt-2">
+            <div class="form-check">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="regTerms"
+                data-validate="required"
+                data-msg-required="Please acknowledge X.509 identity enrollment before proceeding."
+              />
+              <label class="form-check-label small text-secondary" for="regTerms">
+                I confirm my CNIC and identity details are accurate and consent to Fabric CA X.509 certificate issuance.
+              </label>
+            </div>
+            <div class="tl-field-error" id="regTerms-error"></div>
+          </div>
+        </div>
 
-                                                    <div class="txt1 text-center p-t-5 p-b-10">
-                                                        <span>
-                                                            Or Login Here
-                                                        </span>
-                                                    </div>
-                                                    <div class="flex-c-m">
-                                                        <button onclick="location.href='/login_form'" type="button"
-                                                            class="btn btn-success">
-                                                            Login</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+        <button type="submit" class="btn btn-tl-primary w-100 py-2.5 mt-4 fs-6 d-inline-flex align-items-center justify-content-center gap-2" data-loading-text="Enrolling Identity on Fabric CA...">
+          <i data-lucide="user-check" style="width:18px;height:18px;"></i>
+          <span>Create Account &amp; Enroll Wallet</span>
+        </button>
+      </form>
 
-
-                                <div id="dropDownSelect1"></div>
-
-                                <!--===============================================================================================-->
-                                <script src="login_stylesheet/vendor/jquery/jquery-3.2.1.min.js"></script>
-                                <!--===============================================================================================-->
-                                <script src="login_stylesheet/vendor/animsition/js/animsition.min.js"></script>
-                                <!--===============================================================================================-->
-                                <script src="login_stylesheet/vendor/bootstrap/js/popper.js"></script>
-                                <script src="login_stylesheet/vendor/bootstrap/js/bootstrap.min.js"></script>
-                                <!--===============================================================================================-->
-                                <script src="login_stylesheet/vendor/select2/select2.min.js"></script>
-                                <!--===============================================================================================-->
-                                <script src="login_stylesheet/vendor/daterangepicker/moment.min.js"></script>
-                                <script src="login_stylesheet/vendor/daterangepicker/daterangepicker.js"></script>
-                                <!--===============================================================================================-->
-                                <script src="login_stylesheet/vendor/countdowntime/countdowntime.js"></script>
-                                <!--===============================================================================================-->
-                                <script src="login_stylesheet/js/main.js"></script>
-                                <script>
-                                    document.getElementById('registration').addEventListener('submit', function (event) {
-                                        var cnic = document.getElementById('cnic').value;
-                                        var mobile = document.getElementById('mobile').value;
-                                        var password = document.getElementById('password').value;
-
-                                        // CNIC validation
-                                        if (cnic.length !== 13 || isNaN(cnic)) {
-                                            event.preventDefault(); // Prevent form submission
-                                            document.getElementById('cnic-error').textContent = 'Please enter a valid 13-digit CNIC number.';
-                                        }
-
-                                        // Mobile number validation
-                                        if (mobile.length !== 11 || !mobile.startsWith('03') || isNaN(mobile)) {
-                                            event.preventDefault(); // Prevent form submission
-                                            document.getElementById('mobile-error').textContent = 'Please enter a valid mobile number starting with 03.';
-                                        }
-
-                                        // Password validation
-                                        var passwordRegex = /^(?=.*[a-zA-Z])(?=.*\d).{8,}$/;
-                                        if (!password.match(passwordRegex)) {
-                                            event.preventDefault(); // Prevent form submission
-                                            document.getElementById('password-error').textContent = 'Please enter a valid password with at least 8 characters, including at least 1 letter and 1 digit.';
-                                        }
-                                    });
-
-
-                                </script>
-
-</body>
-
-</html>
+      <div class="mt-4 pt-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+        <span class="small text-secondary">Already enrolled in TerraLedger?</span>
+        <a href="/login_form" class="btn btn-outline-dark btn-sm rounded-3 fw-semibold px-3">
+          Sign In Here
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

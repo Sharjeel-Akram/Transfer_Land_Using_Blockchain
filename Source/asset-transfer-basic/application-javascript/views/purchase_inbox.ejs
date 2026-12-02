@@ -1,0 +1,62 @@
+<%
+  const inbox = Array.isArray(requestsData) ? requestsData : [];
+  const statusText = (status) => ({
+    admin_review: 'Awaiting Super Admin — buyer remains anonymous',
+    seller_review: 'Buyer identity revealed — your decision is required',
+    seller_sign: 'Seller signature required',
+    buyer_sign: 'Buyer is signing — Inteqal pending',
+    patwari_sign: 'Patwari final review — Inteqal pending'
+  })[status] || status;
+%>
+<div data-page-title="Purchase Requests Received" data-page-subtitle="Admin-first privacy and staged seller approval" data-active-nav="/received_lands">
+  <%- include('partials/alerts') %>
+  <div class="alert alert-info">
+    Before Super Admin approval, you only see that someone requested your parcel; the buyer's identity is hidden. After approval, you can review the buyer's registered identity and the draft transfer document before deciding.
+  </div>
+  <div class="tl-card">
+    <div class="tl-card-header">
+      <div>
+        <h5 class="fw-bold mb-0">My Purchase Requests</h5>
+        <span class="small text-secondary">Ownership does not change until seller, buyer, and Patwari signatures are complete.</span>
+      </div>
+      <span class="tl-badge tl-badge-amber"><%= inbox.length %> Active case(s)</span>
+    </div>
+    <div class="tl-card-body tl-table-wrap">
+      <% if (inbox.length) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Case</th><th>Land ID</th><th>Buyer</th><th>Location</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <% inbox.forEach((item) => { %>
+                <tr>
+                  <td class="font-mono">#<%= item.caseId %></td>
+                  <td class="font-mono fw-semibold"><%= item.landId %></td>
+                  <td><%= item.buyer %></td>
+                  <td><%= item.address %></td>
+                  <td><%= statusText(item.status) %></td>
+                  <td>
+                    <a href="/workflow/case/<%= item.caseId %>" class="btn btn-sm btn-outline-secondary">View case</a>
+                    <% if (item.status === 'seller_review') { %>
+                      <form action="/workflow/case/<%= item.caseId %>/seller-decision" method="POST" class="d-inline">
+                        <input type="hidden" name="decision" value="approve" />
+                        <button class="btn btn-sm btn-tl-primary" type="submit">Approve</button>
+                      </form>
+                      <form action="/workflow/case/<%= item.caseId %>/seller-decision" method="POST" class="d-inline">
+                        <input type="hidden" name="decision" value="reject" />
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Reject</button>
+                      </form>
+                    <% } else if (item.status === 'seller_sign') { %>
+                      <a href="/workflow/case/<%= item.caseId %>/sign" class="btn btn-sm btn-tl-primary">Sign agreement</a>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-center py-5 text-secondary">No active purchase requests for your parcels.</div>
+      <% } %>
+    </div>
+  </div>
+</div>

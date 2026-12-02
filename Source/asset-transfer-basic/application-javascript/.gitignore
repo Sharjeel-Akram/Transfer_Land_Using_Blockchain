@@ -10,4 +10,7 @@ node_modules/
 jspm_packages/
 package-lock.json
 
+# Private property documents and signature uploads
+private-uploads/
+
 

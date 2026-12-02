@@ -1,215 +1,308 @@
-<!DOCTYPE html>
-<html lang="en">
+<%
+  const landOwners = typeof eligibleOwners !== 'undefined' && Array.isArray(eligibleOwners) ? eligibleOwners : [];
+  const patwariSubmission = typeof isPatwari !== 'undefined' && isPatwari;
+%>
 
-<head>
-    <title>Add Land Record</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!--===============================================================================================-->
-    <link rel="icon" type="image/png" href="login_stylesheet/images/icons/favicon.ico" />
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/bootstrap/css/bootstrap.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/fonts/iconic/css/material-design-iconic-font.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/animate/animate.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/css-hamburgers/hamburgers.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/animsition/css/animsition.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/select2/select2.min.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/vendor/daterangepicker/daterangepicker.css">
-    <!--===============================================================================================-->
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/css/util.css">
-    <link rel="stylesheet" type="text/css" href="login_stylesheet/css/main.css">
-    <!--===============================================================================================-->
-</head>
+<div
+  data-page-title="Register New Land Parcel"
+  data-page-subtitle="Submit a land parcel, photos, and supporting PDF for staged review"
+  data-active-nav="/insert_form">
 
-<body>
-    <%if(errors.length> 0) {%>
-        <div class="alert alert-danger">
-            <%=errors%>
+  <%- include('partials/alerts') %>
+
+  <div class="row g-4 align-items-start">
+    <!-- Registration Form -->
+    <div class="col-lg-8">
+      <div class="tl-card">
+        <div class="tl-card-header">
+          <div>
+            <h5 class="fw-bold mb-0">Land Parcel Registration Form</h5>
+            <% if (patwariSubmission) { %>
+              <span class="small text-secondary">Submit on behalf of an active Creator; Super Admin approval is still required.</span>
+            <% } else { %>
+              <span class="small text-secondary">Requires an active Creator account and Super Admin approval.</span>
+            <% } %>
+          </div>
+          <span class="tl-badge tl-badge-emerald">CreateAsset Tx</span>
         </div>
-        <%}%>
-            <%if(success.length> 0) {%>
-                <div class="alert alert-success">
-                    <%=success%>
+
+        <div class="tl-card-body">
+          <form action="/create_asset" method="POST" enctype="multipart/form-data" id="insertLandForm" data-enterprise-form novalidate>
+            <div class="tl-validation-summary"></div>
+
+            <!-- Section 1: Identifier -->
+            <div class="mb-4">
+              <div class="text-uppercase fw-bold text-secondary small mb-3" style="letter-spacing:0.06em;">1. Asset Identification</div>
+              <div class="tl-field-group">
+                <label class="tl-form-label" for="landIdInput">Land / Parcel ID <span class="tl-required">*</span></label>
+                <div class="tl-input-group">
+                  <span class="tl-input-icon"><i data-lucide="hash" style="width:17px;height:17px;"></i></span>
+                  <input
+                    type="text"
+                    id="landIdInput"
+                    name="id"
+                    class="form-control tl-form-control tl-input-with-icon font-mono"
+                    placeholder="e.g. land105"
+                    data-normalize="trim"
+                    data-validate="required|landId"
+                  />
                 </div>
-                <%}%>
-                    <%# To check server-side validations, remove needs-validation class temporarily%>
+                <div class="tl-field-error" id="landIdInput-error"></div>
+                <div class="tl-field-hint">Unique ledger key (letters, numbers, hyphens, or underscores; no spaces).</div>
+              </div>
+            </div>
 
-                        <div class="container" style="margin-top: -3.9%;">
-                            <div class="limiter">
-                                <div class="container-login100">
-                                    <div class="wrap-login100 p-l-55 p-r-55 p-t-20 p-b-35">
-                                        <form action="/create_asset" method="POST" class="login100-form validate-form" novalidate>
+            <% if (patwariSubmission) { %>
+              <div class="mb-4 pt-3 border-top">
+                <div class="text-uppercase fw-bold text-secondary small mb-3" style="letter-spacing:0.06em;">2. Parcel Owner</div>
+                <div class="tl-field-group">
+                  <label class="tl-form-label" for="landOwnerCnic">Active Creator account <span class="tl-required">*</span></label>
+                  <select id="landOwnerCnic" name="owner_cnic" class="form-select tl-form-control" data-validate="required" required>
+                    <option value="">Select the legal account owner</option>
+                    <% landOwners.forEach((owner) => { %>
+                      <option value="<%= owner.user_cnic %>"><%= owner.username %> — <%= owner.user_cnic %></option>
+                    <% }); %>
+                  </select>
+                  <div class="tl-field-error" id="landOwnerCnic-error"></div>
+                  <div class="tl-field-hint">The selected citizen remains the registered owner. This Patwari submission will be reviewed by the Super Admin.</div>
+                  <% if (landOwners.length === 0) { %>
+                    <div class="tl-field-error">No active Creator account is available. The Super Admin must activate an owner account first.</div>
+                  <% } %>
+                </div>
+              </div>
+            <% } %>
 
-                                            <span class="login100-form-title p-b-5">
-                                                Register Land
-                                            </span>
+            <!-- Section 2: Revenue Classification -->
+            <div class="mb-4 pt-3 border-top">
+              <div class="text-uppercase fw-bold text-secondary small mb-3" style="letter-spacing:0.06em;"><%= patwariSubmission ? '3' : '2' %>. Revenue &amp; Location Metadata</div>
+              <div class="row g-3">
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="districtInput">District <span class="tl-required">*</span></label>
+                  <input
+                    type="text"
+                    id="districtInput"
+                    name="district"
+                    class="form-control tl-form-control"
+                    placeholder="e.g. Mianwali"
+                    data-validate="required|alphaText"
+                  />
+                  <div class="tl-field-error" id="districtInput-error"></div>
+                </div>
 
-                                            <div class="wrap-input100 validate-input m-b-5 "
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Land ID</span>
-                                                <input class="input100" type="text" name="id" placeholder="Land ID">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="tehsilInput">Tehsil <span class="tl-required">*</span></label>
+                  <input
+                    type="text"
+                    id="tehsilInput"
+                    name="tehsil"
+                    class="form-control tl-form-control"
+                    placeholder="e.g. Isakhel"
+                    data-validate="required|alphaText"
+                  />
+                  <div class="tl-field-error" id="tehsilInput-error"></div>
+                </div>
 
-                                            <div class="wrap-input100 validate-input m-b-5"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">District</span>
-                                                <input class="input100" type="text" name="district"
-                                                    placeholder="Mianwali">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="mauzaInput">Mauza <span class="tl-required">*</span></label>
+                  <input
+                    type="text"
+                    id="mauzaInput"
+                    name="mauza"
+                    class="form-control tl-form-control"
+                    placeholder="e.g. 530 or Chak-12"
+                    data-validate="required|alnumText"
+                  />
+                  <div class="tl-field-error" id="mauzaInput-error"></div>
+                </div>
 
-                                            <div class="wrap-input100 validate-input m-b-5"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Tehsil</span>
-                                                <input class="input100" type="text" name="tehsil" placeholder="Isakhel">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="khatuniInput">Khatuni Number <span class="tl-required">*</span></label>
+                  <input
+                    type="text"
+                    id="khatuniInput"
+                    name="khatuni"
+                    class="form-control tl-form-control font-mono"
+                    placeholder="e.g. KH-530"
+                    data-validate="required|alnumText"
+                  />
+                  <div class="tl-field-error" id="khatuniInput-error"></div>
+                </div>
+              </div>
+            </div>
 
-                                            <div class="wrap-input100 validate-input m-b-5"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Mauza</span>
-                                                <input class="input100" type="text" name="mauza" placeholder="530">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
+            <!-- Section 3: Measurement & Valuation -->
+            <div class="mb-4 pt-3 border-top">
+              <div class="text-uppercase fw-bold text-secondary small mb-3" style="letter-spacing:0.06em;"><%= patwariSubmission ? '4' : '3' %>. Area &amp; Valuation</div>
+              <div class="row g-3">
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="sizeInput">
+                    <span>Land Size (Sq Ft) <span class="tl-required">*</span></span>
+                    <span id="areaPreview" class="small text-primary font-mono">0 Marla</span>
+                  </label>
+                  <div class="tl-input-group">
+                    <span class="tl-input-icon"><i data-lucide="maximize-2" style="width:17px;height:17px;"></i></span>
+                    <input
+                      type="number"
+                      step="any"
+                      min="1"
+                      id="sizeInput"
+                      name="size"
+                      class="form-control tl-form-control tl-input-with-icon font-mono"
+                      placeholder="e.g. 5445"
+                      data-min="1"
+                      data-max="100000000"
+                      data-validate="required|positiveNumber"
+                    />
+                  </div>
+                  <div class="tl-field-error" id="sizeInput-error"></div>
+                </div>
 
-                                            <div class="wrap-input100 validate-input m-b-5"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Khatuni</span>
-                                                <input class="input100" type="text" name="khatuni" placeholder="530">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
-                                            <!-- <div class="invalid-feedback">
-                                                Please enter user address
-                                            </div> -->
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="valueInput">
+                    <span>Land Price (PKR) <span class="tl-required">*</span></span>
+                    <span id="pricePreview" class="small text-success font-mono">PKR 0</span>
+                  </label>
+                  <div class="tl-input-group">
+                    <span class="tl-input-icon"><i data-lucide="banknote" style="width:17px;height:17px;"></i></span>
+                    <input
+                      type="number"
+                      step="any"
+                      min="1"
+                      id="valueInput"
+                      name="value"
+                      class="form-control tl-form-control tl-input-with-icon font-mono"
+                      placeholder="e.g. 8500000"
+                      data-min="1"
+                      data-max="100000000000"
+                      data-validate="required|positiveNumber"
+                    />
+                  </div>
+                  <div class="tl-field-error" id="valueInput-error"></div>
+                </div>
+              </div>
+            </div>
 
-                                            <div class="wrap-input100 validate-input m-b-5"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Land Size</span>
-                                                <input class="input100" type="text" name="size" placeholder="123 sq ft">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
+            <div class="mb-4 pt-3 border-top">
+              <div class="text-uppercase fw-bold text-secondary small mb-3" style="letter-spacing:0.06em;"><%= patwariSubmission ? '5' : '4' %>. Property Details &amp; Documents</div>
+              <div class="tl-field-group mb-3">
+                <label class="tl-form-label" for="landDescription">Description <span class="tl-required">*</span></label>
+                <textarea id="landDescription" name="description" class="form-control tl-form-control" minlength="10" maxlength="2000" rows="3" required placeholder="Describe the parcel, boundaries, and any relevant details"></textarea>
+                <div class="tl-field-hint">10–2000 characters.</div>
+              </div>
+              <div class="row g-3">
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="landPhotos">Land photos <span class="tl-required">*</span></label>
+                  <input id="landPhotos" class="form-control tl-form-control" type="file" name="photos" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple required />
+                  <div class="tl-field-hint">Upload 1–5 JPG, PNG, or WebP images. Maximum 10 MB per file.</div>
+                </div>
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="landDeed">Supporting deed/document PDF <span class="tl-required">*</span></label>
+                  <input id="landDeed" class="form-control tl-form-control" type="file" name="deed" accept=".pdf,application/pdf" required />
+                  <div class="tl-field-hint">A PDF is required. Dummy test documents are fine; do not upload real identity documents to this demo.</div>
+                </div>
+              </div>
+              <div class="alert alert-warning small mt-3 mb-0">Files stay in private application storage and are not served from the public static folder. Super Admin forwards the parcel to Patwari; final Super Admin approval is required before ledger publication.</div>
+            </div>
 
-                                            <div class="wrap-input100 validate-input m-b-5"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-5">Land Price</span>
-                                                <input class="input100" type="text" name="value" placeholder="1234">
-                                                <span class="focus-input100" data-symbol="&#9958;"></span>
-                                            </div>
+            <div class="d-flex flex-wrap gap-2 justify-content-end pt-3 border-top">
+              <a href="<%= patwariSubmission ? '/patwari/dashboard' : '/display' %>" class="btn btn-light border rounded-3 px-4 fw-semibold">Cancel</a>
+              <button type="submit" class="btn btn-tl-primary px-4 d-inline-flex align-items-center gap-2" data-loading-text="Submitting for verification..." <%= patwariSubmission && landOwners.length === 0 ? 'disabled' : '' %>>
+                <i data-lucide="check-circle" style="width:17px;height:17px;"></i>
+                <span><%= patwariSubmission ? 'Submit for Super Admin Review' : 'Submit Land Record' %></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
 
-                                            <!-- <div class="wrap-input100 validate-input m-b-1"
-                                                data-validate="Username is reauired">
-                                                <span class="label-input100 m-b-1">Upload Land Document</span>
+    <!-- Live Title Certificate Preview -->
+    <div class="col-lg-4">
+      <div class="tl-cert-card p-4 sticky-top" style="top:88px;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span class="tl-badge tl-badge-emerald">Live Draft Preview</span>
+          <span class="font-mono small text-secondary">Punjab, Pakistan</span>
+        </div>
 
-                                                <input class="input100" type="file" name="image" id="image"
-                                                    accept="image/*" placeholder="Upload Image">
-                                            </div> -->
+        <div class="mb-3">
+          <div class="small text-secondary text-uppercase fw-semibold">Land ID</div>
+          <div id="previewLandId" class="fs-4 fw-bold font-mono text-dark">—</div>
+        </div>
 
+        <div class="p-3 rounded-3 bg-white border mb-3">
+          <div class="small text-secondary mb-1">Composed Ledger Address</div>
+          <div id="previewAddress" class="small fw-semibold text-dark">
+            Enter District, Tehsil, Mauza &amp; Khatuni
+          </div>
+        </div>
 
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <div class="p-2.5 rounded-3 bg-white border">
+              <div class="small text-secondary">Area</div>
+              <div id="previewSize" class="fw-bold font-mono small">— Sq Ft</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2.5 rounded-3 bg-white border">
+              <div class="small text-secondary">Valuation</div>
+              <div id="previewPrice" class="fw-bold font-mono small text-success">PKR —</div>
+            </div>
+          </div>
+        </div>
 
+        <div class="small text-secondary d-flex align-items-start gap-2">
+          <i data-lucide="info" style="width:16px;height:16px;color:#2563eb;flex-shrink:0;margin-top:2px;"></i>
+          <span><%= patwariSubmission ? 'The parcel remains pending until Super Admin review, then is committed to ' : 'After Super Admin approval, this parcel is committed to ' %><code class="font-mono">mychannel</code> and indexed in <code class="font-mono">land_record</code>.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-                                            <!-- <input class="wrap-input100 validate-input m-t-25" type="file" name="file"
-                                                value="images/about_us.png"> -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const idEl = document.getElementById('landIdInput');
+    const distEl = document.getElementById('districtInput');
+    const tehEl = document.getElementById('tehsilInput');
+    const mauzaEl = document.getElementById('mauzaInput');
+    const khaEl = document.getElementById('khatuniInput');
+    const sizeEl = document.getElementById('sizeInput');
+    const valEl = document.getElementById('valueInput');
 
+    function syncPreview() {
+      document.getElementById('previewLandId').textContent = (idEl.value || '').trim() || '—';
 
-                                            <div class="container-login100-form-btn p-t-5 p-b-5">
-                                                <div class="wrap-login100-form-btn">
-                                                    <div class="login100-form-bgbtn"></div>
-                                                    <button class="login100-form-btn" type="submit" value="Add Asset">
-                                                        Submit
-                                                    </button>
-                                                </div>
-                                            </div>
+      const parts = [distEl.value, tehEl.value, mauzaEl.value, khaEl.value]
+        .map((s) => (s || '').trim())
+        .filter(Boolean);
+      document.getElementById('previewAddress').textContent = parts.length > 0
+        ? parts.join(' ') + ' Punjab Pakistan'
+        : 'Enter District, Tehsil, Mauza & Khatuni';
 
+      const sqFt = parseFloat(sizeEl.value);
+      if (!isNaN(sqFt) && sqFt > 0) {
+        const marla = (sqFt / 272.25).toFixed(2);
+        document.getElementById('areaPreview').textContent = '≈ ' + marla + ' Marla';
+        document.getElementById('previewSize').textContent = sqFt.toLocaleString() + ' Sq Ft';
+      } else {
+        document.getElementById('areaPreview').textContent = '0 Marla';
+        document.getElementById('previewSize').textContent = '— Sq Ft';
+      }
 
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+      const pkr = parseFloat(valEl.value);
+      if (!isNaN(pkr) && pkr > 0) {
+        const formatted = 'PKR ' + pkr.toLocaleString();
+        document.getElementById('pricePreview').textContent = formatted;
+        document.getElementById('previewPrice').textContent = formatted;
+      } else {
+        document.getElementById('pricePreview').textContent = 'PKR 0';
+        document.getElementById('previewPrice').textContent = 'PKR —';
+      }
+    }
 
-
-                        <div id="dropDownSelect1"></div>
-
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/jquery/jquery-3.2.1.min.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/animsition/js/animsition.min.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/bootstrap/js/popper.js"></script>
-                        <script src="login_stylesheet/vendor/bootstrap/js/bootstrap.min.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/select2/select2.min.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/daterangepicker/moment.min.js"></script>
-                        <script src="login_stylesheet/vendor/daterangepicker/daterangepicker.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/vendor/countdowntime/countdowntime.js"></script>
-                        <!--===============================================================================================-->
-                        <script src="login_stylesheet/js/main.js"></script>
-                        <script>
-                            document.querySelector('.login100-form').addEventListener('submit', function(event) {
-                                var landId = document.querySelector('input[name="id"]').value;
-                                var district = document.querySelector('input[name="district"]').value;
-                                var tehsil = document.querySelector('input[name="tehsil"]').value;
-                                var mauza = document.querySelector('input[name="mauza"]').value;
-                                var khatuni = document.querySelector('input[name="khatuni"]').value;
-                                var landSize = document.querySelector('input[name="size"]').value;
-                                var landPrice = document.querySelector('input[name="value"]').value;
-
-                                // Land ID validation
-                                if (landId.trim() === '') {
-                                    event.preventDefault(); // Prevent form submission
-                                    alert('Please enter a valid Land ID.');
-                                }
-
-                                // District validation
-                                if (district.trim() === '') {
-                                    event.preventDefault(); // Prevent form submission
-                                    alert('Please enter a valid District.');
-                                }
-
-                                // Tehsil validation
-                                if (tehsil.trim() === '') {
-                                    event.preventDefault(); // Prevent form submission
-                                    alert('Please enter a valid Tehsil.');
-                                }
-
-                                // Mauza validation
-                                if (mauza.trim() === '') {
-                                    event.preventDefault(); // Prevent form submission
-                                    alert('Please enter a valid Mauza.');
-                                }
-
-                                // Khatuni validation
-                                if (khatuni.trim() === '') {
-                                    event.preventDefault(); // Prevent form submission
-                                    alert('Please enter a valid Khatuni.');
-                                }
-
-                                // Land Size validation
-                                if (landSize.trim() === '') {
-                                    event.preventDefault(); // Prevent form submission
-                                    alert('Please enter a valid Land Size.');
-                                }
-
-                                // Land Price validation
-                                if (landPrice.trim() === '' || isNaN(landPrice)) {
-                                    event.preventDefault(); // Prevent form submission
-                                    alert('Please enter a valid Land Price.');
-                                }
-                            });
-                        </script>
-
-
-</body>
-
-</html>
+    [idEl, distEl, tehEl, mauzaEl, khaEl, sizeEl, valEl].forEach(function (el) {
+      if (el) el.addEventListener('input', syncPreview);
+    });
+  });
+</script>

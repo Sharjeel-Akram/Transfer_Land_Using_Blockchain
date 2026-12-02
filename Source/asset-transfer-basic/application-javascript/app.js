@@ -21,11 +21,50 @@
 // call the variable express, you can do var foo = require('express'); and use foo instead, but convention
 // is that you'd use the module's name.
 const express = require('express');
+const crypto = require('crypto');
 
 // To set up our actual server we're going to create an app variable which is just by calling the
 // express() function. By calling express() as a function we create an application which allows us to
 // set up our entire server.
 const app = express();
+const publicDemoUsername = process.env.PUBLIC_DEMO_USERNAME;
+const publicDemoPassword = process.env.PUBLIC_DEMO_PASSWORD;
+const publicDemoEnabled = Boolean(publicDemoUsername || publicDemoPassword);
+
+if (publicDemoEnabled && (!publicDemoUsername || !publicDemoPassword)) {
+    throw new Error('Both PUBLIC_DEMO_USERNAME and PUBLIC_DEMO_PASSWORD are required for public demo access');
+}
+if (publicDemoEnabled && !process.env.SESSION_SECRET) {
+    throw new Error('SESSION_SECRET is required when public demo access is enabled');
+}
+
+function matchesSecret(value, expected) {
+    const valueBuffer = Buffer.from(value);
+    const expectedBuffer = Buffer.from(expected);
+    return valueBuffer.length === expectedBuffer.length && crypto.timingSafeEqual(valueBuffer, expectedBuffer);
+}
+
+if (publicDemoEnabled) {
+    app.set('trust proxy', 1);
+    app.use((req, res, next) => {
+        const authorization = req.get('authorization') || '';
+        const [scheme, encodedCredentials] = authorization.split(' ');
+        const credentials = scheme === 'Basic' && encodedCredentials
+            ? Buffer.from(encodedCredentials, 'base64').toString('utf8')
+            : '';
+        const separator = credentials.indexOf(':');
+        const authenticated = separator >= 0 &&
+            matchesSecret(credentials.slice(0, separator), publicDemoUsername) &&
+            matchesSecret(credentials.slice(separator + 1), publicDemoPassword);
+
+        if (!authenticated) {
+            res.set('WWW-Authenticate', 'Basic realm="Land transfer demo"');
+            return res.status(401).send('Demo access requires credentials.');
+        }
+
+        next();
+    });
+}
 
 // The Embedded JavaScript file layout.ejs in the views folder acts as the default layout for all server
 // side views rendered by this app. Before one of your custom views is sent to the client, it is injected
@@ -77,14 +116,14 @@ app.use(sessions({
     // secret - a random unique string key used to authenticate a session. It is stored in an environment
     // variable and can’t be exposed to the public. The key is usually long and randomly generated in a
     // production environment.
-    secret: "eriomnvbhfsdweer095lkfhrgfgrfrty84fwir767",
+    secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
     // saveUninitialized - this allows any uninitialized session to be sent to the store. When a session is
     // created but not modified, it is referred to as uninitialized.
-    saveUninitialized:true,
+    saveUninitialized: false,
     // cookie: { maxAge: oneDay } - this sets the cookie expiry time. The browser will delete the cookie
     // after the set duration elapses. The cookie will not be attached to any of the requests in the future.
     // In this case, we’ve set the maxAge to a single day as computed arithmetically one line 66.
-    cookie: { maxAge: oneDay },
+    cookie: { maxAge: oneDay, httpOnly: true, sameSite: 'lax', secure: publicDemoEnabled ? 'auto' : false },
     // resave - takes a Boolean value. It enables the session to be stored back to the session store,
     // even if the session was never modified during the request. This can result in a race situation
     // in case a client makes two parallel requests to the server. Thus modification made on the session
@@ -133,6 +172,7 @@ app.get('/', (req,res) => {
 
 // To make our server actually run we use app.listen. We pass in it a port number.
 // This app starts a server and listens on port 3001 for connections.
-app.listen(3001,function(){
-    console.log("Server started on Port 3001");
+const port = process.env.PORT || 3001;
+app.listen(port, '127.0.0.1', function(){
+    console.log(`Server started on Port ${port}`);
 });

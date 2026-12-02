@@ -1,117 +1,260 @@
-<!DOCTYPE html>
-<html lang="en">
+<%
+  const rawValues = typeof values !== 'undefined' && Array.isArray(values) ? values : (typeof result !== 'undefined' && Array.isArray(result) ? result : []);
+  const assets = [];
+  const landReviews = Array.isArray(pendingLandReviews) ? pendingLandReviews : [];
+  const transferCases = Array.isArray(pendingTransferCases) ? pendingTransferCases : [];
+  const landChangeRequests = Array.isArray(pendingLandChangeRequests) ? pendingLandChangeRequests : [];
+  for (let i = 0; i + 6 < rawValues.length; i += 7) {
+    assets.push({
+      address: String(rawValues[i] || '').trim(),
+      id: String(rawValues[i + 1] || '').trim(),
+      size: String(rawValues[i + 2] || '').trim(),
+      owner: String(rawValues[i + 3] || '').trim(),
+      price: String(rawValues[i + 4] || '').trim(),
+      date: String(rawValues[i + 5] || '').trim(),
+      docType: String(rawValues[i + 6] || '').trim()
+    });
+  }
+%>
 
-<head>
-    <title>Land Record</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<div
+  data-page-title="Patwari Registry Dashboard"
+  data-page-subtitle="Land registry operations and provenance workspace"
+  data-active-nav="/patwari/dashboard">
 
-    <style>
-        .requestBtn {
-            background-color: #4CAF50;
-            color: white;
-            padding: 8px 16px;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
-            text-align: center;
-        }
+  <%- include('partials/alerts') %>
+  <% if (typeof workflowFlash === 'string' && workflowFlash) { %>
+    <div class="alert alert-info"><%= workflowFlash %></div>
+  <% } %>
 
-        .requestBtn:hover {
-            background-color: #45a049;
-        }
-    </style>
+  <div class="tl-card mb-4 overflow-hidden border-0" style="background:linear-gradient(135deg,#0f172a 0%,#064e3b 100%);color:#ffffff;">
+    <div class="p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div>
+        <span class="tl-badge tl-badge-emerald mb-2">Authorized Patwari Session</span>
+        <h3 class="fw-bold mb-1">Revenue &amp; Land Title Administration</h3>
+        <p class="small mb-0" style="color:#cbd5e1;">
+          Review and sign parcel submissions, maintain verified records, and complete transfers only after the Admin, seller, and buyer stages. Only Super Admin can appoint or control Patwari accounts.
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/insert_form" class="btn btn-tl-primary rounded-3 d-inline-flex align-items-center gap-2">
+          <i data-lucide="plus-circle" style="width:16px;height:16px;"></i>
+          <span>Submit Land Record</span>
+        </a>
+        <a href="/patwari/dashboard" class="btn btn-outline-light rounded-3 d-inline-flex align-items-center gap-2">
+          <i data-lucide="layout-grid" style="width:16px;height:16px;"></i>
+          <span>Refresh Registry</span>
+        </a>
+        <a href="/search_form" class="btn btn-tl-primary d-inline-flex align-items-center gap-2">
+          <i data-lucide="search" style="width:16px;height:16px;"></i>
+          <span>Verify Land ID</span>
+        </a>
+      </div>
+    </div>
+  </div>
 
-</head>
+  <div class="tl-card mb-4" id="land-change-requests">
+    <div class="tl-card-header">
+      <div>
+        <h5 class="fw-bold mb-0">Citizen Land Change Requests</h5>
+        <span class="small text-secondary">Review owner-submitted updates or decommission requests. No change is applied until you approve it.</span>
+      </div>
+      <span class="tl-badge tl-badge-amber"><%= landChangeRequests.length %> Awaiting Review</span>
+    </div>
+    <div class="tl-card-body tl-table-wrap">
+      <% if (landChangeRequests.length) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Parcel / owner</th><th>Request</th><th>Proposed change</th><th>Submitted</th><th>Decision</th></tr></thead>
+            <tbody>
+              <% landChangeRequests.forEach((request) => { %>
+                <tr>
+                  <td>
+                    <a href="/workflow/land/<%= encodeURIComponent(request.land_id) %>" class="font-mono fw-semibold"><%= request.land_id %></a>
+                    <div class="small text-secondary"><%= request.requester_username %> · <%= request.requester_cnic %></div>
+                    <div class="small text-secondary"><%= [request.khatuni, request.mauza, request.tehsil, request.district].filter(Boolean).join(', ') %></div>
+                  </td>
+                  <td><span class="tl-badge <%= request.request_type === 'delete' ? 'tl-badge-red' : 'tl-badge-blue' %>"><%= request.request_type === 'delete' ? 'Decommission' : 'Update' %></span></td>
+                  <td>
+                    <% if (request.request_type === 'update' && request.requestedData) { %>
+                      <div class="small"><strong>Location:</strong> <%= [request.requestedData.khatuni, request.requestedData.mauza, request.requestedData.tehsil, request.requestedData.district].filter(Boolean).join(', ') %></div>
+                      <div class="small"><strong>Area:</strong> <%= request.requestedData.land_size %> Sq Ft · <strong>Price:</strong> PKR <%= request.requestedData.land_price %></div>
+                    <% } else { %>
+                      <div class="small text-secondary">Remove parcel from active registry; keep its audit and ledger history.</div>
+                    <% } %>
+                  </td>
+                  <td class="small text-secondary"><%= new Date(request.created_at).toLocaleString() %></td>
+                  <td>
+                    <form action="/workflow/land-change/<%= request.request_id %>/decision" method="POST" class="d-flex flex-column gap-2">
+                      <input type="text" name="comment" class="form-control form-control-sm" maxlength="500" placeholder="Review note (optional)" aria-label="Review note for request <%= request.request_id %>" />
+                      <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" name="decision" value="approve" class="btn btn-sm btn-tl-primary d-inline-flex align-items-center gap-1">
+                          <i data-lucide="check" style="width:14px;height:14px;"></i><span>Approve</span>
+                        </button>
+                        <button type="submit" name="decision" value="reject" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1">
+                          <i data-lucide="x" style="width:14px;height:14px;"></i><span>Reject</span>
+                        </button>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-center py-4 text-secondary">There are no owner-submitted changes awaiting Patwari review.</div>
+      <% } %>
+    </div>
+  </div>
 
+  <div class="tl-card mb-4">
+    <div class="tl-card-header">
+      <div>
+        <h5 class="fw-bold mb-0">Parcels Awaiting Patwari Review</h5>
+        <span class="small text-secondary">Review the submitted photos/PDF, then sign and approve or reject. Super Admin publishes only after this step.</span>
+      </div>
+      <span class="tl-badge tl-badge-amber"><%= landReviews.length %> Awaiting Review</span>
+    </div>
+    <div class="tl-card-body tl-table-wrap">
+      <% if (landReviews.length) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Parcel</th><th>Owner</th><th>Location</th><th>Files</th><th>Action</th></tr></thead>
+            <tbody>
+              <% landReviews.forEach((land) => { %>
+                <tr>
+                  <td class="font-mono fw-semibold"><%= land.land_id %></td>
+                  <td><%= land.owner_username %><div class="small text-secondary font-mono"><%= land.user_cnic %></div></td>
+                  <td><%= [land.khatuni, land.mauza, land.tehsil, land.district].filter(Boolean).join(', ') %></td>
+                  <td><%= land.photo_count %> photo(s) + PDF deed</td>
+                  <td>
+                    <div class="d-flex flex-wrap gap-2">
+                      <a href="/workflow/land/<%= encodeURIComponent(land.land_id) %>" class="btn btn-sm btn-light border rounded-3" title="View parcel details" aria-label="View parcel details"><i data-lucide="eye" style="width:14px;height:14px;"></i></a>
+                      <a href="/patwari/land/<%= encodeURIComponent(land.land_id) %>/review" class="btn btn-sm btn-tl-primary d-inline-flex align-items-center gap-1"><i data-lucide="pen-line" style="width:14px;height:14px;"></i><span>Review &amp; Sign</span></a>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-center py-4 text-secondary">No parcels are waiting for your review.</div>
+      <% } %>
+    </div>
+  </div>
 
-<body>
-    <h1 style="color: blue; font-weight: bold;" class="title">
-        All Land Transfer Requests
-    </h1>
+  <div class="tl-card mb-4">
+    <div class="tl-card-header">
+      <div>
+        <h5 class="fw-bold mb-0">Transfer Cases Awaiting Final Patwari Signature</h5>
+        <span class="small text-secondary">Seller and buyer have signed. Your signature is the final demo-ledger authorization; Inteqal remains pending until it succeeds.</span>
+      </div>
+      <span class="tl-badge tl-badge-blue"><%= transferCases.length %> Awaiting Patwari</span>
+    </div>
+    <div class="tl-card-body tl-table-wrap">
+      <% if (transferCases.length) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>Case</th><th>Parcel</th><th>Seller → Buyer</th><th>Location</th><th>Action</th></tr></thead>
+            <tbody>
+              <% transferCases.forEach((item) => { %>
+                <tr>
+                  <td class="font-mono">#<%= item.case_id %></td>
+                  <td class="font-mono"><%= item.land_id %></td>
+                  <td><%= item.seller_username %> → <%= item.buyer_username %></td>
+                  <td><%= [item.mauza, item.tehsil, item.district].filter(Boolean).join(', ') %></td>
+                  <td><a href="/workflow/case/<%= item.case_id %>/sign" class="btn btn-sm btn-tl-primary">Review &amp; Sign</a></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-center py-4 text-secondary">No fully signed transfer cases are waiting for final Patwari review.</div>
+      <% } %>
+    </div>
+  </div>
 
-    <%# Tabular Display%>
-        <center>
-            <div style=" width: 100%;">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>LandID</th>
-                            <th>Owner</th>
-                            <th>Address</th>
-                            <th>LandSize</th>
-                            <th>Price</th>
-                            <th>Date</th>
-                            <th>Request</th>
-                            <!-- <th>Documents</th> -->
-                        </tr>
-                    </thead>
+  <div class="tl-card">
+    <div class="tl-card-header">
+      <div>
+        <h5 class="fw-bold mb-0">Registered Land Records</h5>
+        <span class="small text-secondary">Inspect complete parcel profiles and ledger provenance. Citizen update/decommission requests are handled in the review queue above.</span>
+      </div>
+      <span class="tl-badge tl-badge-slate"><%= assets.length %> Records Loaded</span>
+    </div>
 
-                    <tbody>
-
-                        <%k=0%>
-                            <%for(var i=0; i < (result.length/7); i++){%>
-                                <tr>
-                                    <td>
-                                        <%=result[1 + k]%>
-                                    </td>
-                                    <td>
-                                        <%=result + k]%>
-                                    </td>
-                                    <td>
-                                        <%=result[0 + k]%>
-                                    </td>
-                                    <td>
-                                        <%=result[2 + k]%> Sqft
-                                    </td>
-                                    <td>
-                                        <%=result[4 + k]%> RS
-                                    </td>
-                                    <td>
-                                        <%=result[5 + k]%>
-                                    </td>
-                                    <td>
-                                        <button class="requestBtn">Conform Transfer</button>
-                                        <!-- <%=values[6 + k]%> -->
-                                    </td>
-                                    <!-- <td>
-                            <%=values[7 + k]%>
-                        </td> -->
-                                </tr>
-                                <%k=k+7%>
-                                    <%}%>
-                    </tbody>
-
-                </table>
-            </div>
-        </center>
-
-        <script>
-            $(document).ready(function () {
-                // Handle button click event
-                $('.requestBtn').click(function () {
-                    var id = $(this).closest('tr').find('td:eq(0)').text().trim(); // Remove spaces from the ID value
-                    console.log(id);
-
-                    // Make AJAX request to post the ID value to the Node.js Express function
-                    $.ajax({
-                        url: '/search_asset',
-                        method: 'POST',
-                        data: { id: id },
-                        success: function (response) {
-                            console.log('ID value submitted successfully');
-                            console.log('Rendered URL:', response.url);
-                            // window.location.href = response.url; // Redirect to the rendered URL
-                        },
-                        error: function (xhr, status, error) {
-                            console.log(error);
-                        }
-                    });
-                });
-            });
-        </script>
-
-</body>
-
-</html>
+    <div class="tl-card-body tl-table-wrap">
+      <% if (assets.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle tl-datatable">
+            <thead>
+              <tr>
+                <th>Land ID</th>
+                <th>Owner</th>
+                <th>Location / Address</th>
+                <th>Area (Sq Ft)</th>
+                <th>Price (PKR)</th>
+                <th>Date</th>
+                <th class="text-end">Registrar Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% assets.forEach(function (asset) { %>
+                <tr>
+                  <td><span class="tl-badge tl-badge-slate font-mono fw-semibold"><%= asset.id %></span></td>
+                  <td class="fw-semibold"><%= asset.owner %></td>
+                  <td class="text-secondary"><%= asset.address %></td>
+                  <td class="font-mono"><%= asset.size %> Sq Ft</td>
+                  <td class="font-mono fw-semibold">Rs. <%= asset.price %></td>
+                  <td class="font-mono small text-secondary"><%= asset.date %></td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      <form action="/search_asset" method="POST" class="d-inline">
+                        <input type="hidden" name="id" value="<%= asset.id %>" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary rounded-3" title="Verify Fard">
+                          <i data-lucide="search" style="width:14px;height:14px;"></i>
+                        </button>
+                      </form>
+                      <a href="/workflow/land/<%= encodeURIComponent(asset.id) %>" class="btn btn-sm btn-outline-secondary rounded-3" title="View parcel and transfer history" aria-label="View parcel and transfer history">
+                        <i data-lucide="eye" style="width:14px;height:14px;"></i>
+                      </a>
+                      <form action="/history" method="POST" class="d-inline">
+                        <input type="hidden" name="id" value="<%= asset.id %>" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3" title="Audit History">
+                          <i data-lucide="history" style="width:14px;height:14px;"></i>
+                        </button>
+                      </form>
+                      <a href="/update_form?id=<%= encodeURIComponent(asset.id) %>" class="btn btn-sm btn-outline-primary rounded-3" title="Update Parcel">
+                        <i data-lucide="file-edit" style="width:14px;height:14px;"></i>
+                      </a>
+                      <a href="/delete_form?id=<%= encodeURIComponent(asset.id) %>" class="btn btn-sm btn-outline-danger rounded-3" title="Delete Parcel">
+                        <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-center py-5">
+          <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle" style="width:64px;height:64px;background:#f1f5f9;color:#64748b;">
+            <i data-lucide="shield-check" style="width:28px;height:28px;"></i>
+          </div>
+          <h5 class="fw-bold">No Records Loaded in Current View</h5>
+          <p class="text-secondary small mb-3">
+            No verified land records are currently available in the ledger. Submit a parcel for Super Admin review.
+          </p>
+          <div class="d-flex justify-content-center gap-2">
+            <a href="/patwari/dashboard" class="btn btn-tl-navy">Refresh Registry</a>
+            <a href="/insert_form" class="btn btn-tl-primary">Submit Land Record</a>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

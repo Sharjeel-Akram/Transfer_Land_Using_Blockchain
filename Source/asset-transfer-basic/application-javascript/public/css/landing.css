@@ -1,0 +1,176 @@
+/* ==========================================================================
+   TerraLedger — Enterprise Landing Page Styles
+   ========================================================================== */
+
+.tl-nav-glass {
+  background: rgba(9, 14, 26, 0.82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tl-nav-glass.scrolled {
+  background: rgba(9, 14, 26, 0.96);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+.tl-hero {
+  position: relative;
+  background: radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.16), transparent 44%),
+              radial-gradient(circle at 85% 25%, rgba(37, 99, 235, 0.2), transparent 48%),
+              linear-gradient(160deg, #060a14 0%, #0f172a 58%, #0b1f24 100%);
+  color: #ffffff;
+  padding: 7.5rem 0 5.5rem;
+  overflow: hidden;
+}
+
+.tl-hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 45%, transparent 85%);
+  pointer-events: none;
+}
+
+.tl-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.tl-hero-title {
+  font-size: clamp(2.25rem, 4.4vw, 3.65rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.tl-text-gradient {
+  background: linear-gradient(120deg, #34d399 0%, #38bdf8 60%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tl-ledger-preview {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(18px);
+  padding: 1.5rem;
+  position: relative;
+}
+
+.tl-ledger-row {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.tl-ledger-row:hover {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.tl-section-pad {
+  padding: 5.25rem 0;
+}
+
+.tl-feature-card {
+  background: #ffffff;
+  border: 1px solid var(--tl-slate-200);
+  border-radius: 16px;
+  padding: 1.75rem;
+  height: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tl-feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--tl-shadow-md);
+  border-color: #a7f3d0;
+}
+
+.tl-feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.15rem;
+}
+
+.tl-step-number {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--tl-navy-900);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tl-team-card {
+  background: #ffffff;
+  border: 1px solid var(--tl-slate-200);
+  border-radius: 18px;
+  padding: 1.85rem;
+  height: 100%;
+  box-shadow: var(--tl-shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tl-team-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--tl-shadow-md);
+}
+
+.tl-team-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 18px;
+  object-fit: cover;
+  border: 3px solid var(--tl-emerald-100);
+  background: var(--tl-slate-100);
+}
+
+.tl-arch-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 1.35rem;
+}
+
+.tl-footer {
+  background: var(--tl-navy-950);
+  color: var(--tl-slate-400);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4rem 0 2rem;
+}
+
+.tl-footer a {
+  color: var(--tl-slate-400);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.tl-footer a:hover {
+  color: #ffffff;
+}

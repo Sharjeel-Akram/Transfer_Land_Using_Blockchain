@@ -1,0 +1,121 @@
+<div data-page-title="<%= pageTitle %>" data-page-subtitle="Review the exact document before signing">
+  <%- include('partials/alerts') %>
+  <div class="alert alert-warning">
+    Demo only: this workflow does not issue a government deed or complete a legally recognized Pakistan Inteqal. The cryptographic signature proves that this app's Fabric wallet key signed the displayed document hash; it is not an official e-signature.
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="tl-card">
+        <div class="tl-card-header">
+          <div>
+            <h5 class="fw-bold mb-0"><%= entityLabel %></h5>
+            <span class="small text-secondary">Reference: <span class="font-mono"><%= entityId %></span></span>
+          </div>
+          <span class="tl-badge tl-badge-blue">SHA-256 <%= documentHash.slice(0, 12) %>…</span>
+        </div>
+        <div class="tl-card-body">
+          <pre class="p-3 bg-light border rounded-3 small" style="white-space:pre-wrap;overflow-wrap:anywhere;"><%= JSON.stringify(document, null, 2) %></pre>
+          <% if (files && files.length) { %>
+            <h6 class="fw-bold mt-4">Supporting files</h6>
+            <ul class="small">
+              <% files.forEach((file) => { %>
+                <li><a href="/workflow/files/<%= file.file_id %>"><%= file.file_kind === 'land_photo' ? 'Photo' : 'PDF deed' %>: <%= file.original_name %></a> <span class="text-secondary font-mono"><%= file.sha256.slice(0, 16) %>…</span></li>
+              <% }); %>
+            </ul>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="tl-card">
+        <div class="tl-card-header"><h5 class="fw-bold mb-0">Sign and record your decision</h5></div>
+        <div class="tl-card-body">
+          <% if (alreadySigned) { %>
+            <div class="alert alert-info">Your cryptographic signature is already recorded for this stage. You may retry the final ledger publication without signing again.</div>
+          <% } %>
+          <form action="<%= actionUrl %>" method="POST" id="workflowSignForm">
+            <% if (decisionRequired) { %>
+              <label class="form-label fw-semibold" for="decision">Patwari decision</label>
+              <select id="decision" name="decision" class="form-select mb-3" required>
+                <option value="">Select a decision</option>
+                <option value="approve">Approve parcel for final Admin review</option>
+                <option value="reject">Reject parcel</option>
+              </select>
+              <label class="form-label fw-semibold" for="comment">Review note (optional)</label>
+              <textarea id="comment" name="comment" class="form-control mb-3" maxlength="500" rows="3"></textarea>
+            <% } %>
+            <% if (!alreadySigned) { %>
+              <label class="form-label fw-semibold">Draw your visible signature</label>
+              <canvas id="signatureCanvas" width="600" height="180" class="w-100 border rounded-3 bg-white" style="touch-action:none;"></canvas>
+              <div class="d-flex justify-content-end mt-2 mb-3">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="clearSignature">Clear signature</button>
+              </div>
+              <input type="hidden" name="signatureData" id="signatureData" />
+            <% } %>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="confirmDocument" required />
+              <label class="form-check-label small" for="confirmDocument">I reviewed this document and understand this is a demonstration workflow, not official legal registration.</label>
+            </div>
+            <button type="submit" class="btn btn-tl-primary w-100">
+              <%= alreadySigned ? 'Retry final ledger publication' : 'Sign document and continue' %>
+            </button>
+            <a href="<%= decisionRequired ? '/patwari/dashboard' : `/workflow/case/${encodeURIComponent(entityId)}` %>" class="btn btn-light border w-100 mt-2">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (!alreadySigned) { %>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('signatureCanvas');
+    const context = canvas.getContext('2d');
+    const ratio = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(rect.width * ratio));
+    canvas.height = Math.max(1, Math.round(180 * ratio));
+    context.scale(ratio, ratio);
+    context.lineWidth = 2.5;
+    context.lineCap = 'round';
+    context.strokeStyle = '#0f172a';
+    let drawing = false;
+    let drawn = false;
+    function point(event) {
+      const bounds = canvas.getBoundingClientRect();
+      return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+    }
+    canvas.addEventListener('pointerdown', function (event) {
+      drawing = true;
+      canvas.setPointerCapture(event.pointerId);
+      const p = point(event);
+      context.beginPath();
+      context.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener('pointermove', function (event) {
+      if (!drawing) return;
+      const p = point(event);
+      context.lineTo(p.x, p.y);
+      context.stroke();
+      drawn = true;
+    });
+    canvas.addEventListener('pointerup', function () { drawing = false; });
+    canvas.addEventListener('pointercancel', function () { drawing = false; });
+    document.getElementById('clearSignature').addEventListener('click', function () {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      drawn = false;
+    });
+    document.getElementById('workflowSignForm').addEventListener('submit', function (event) {
+      if (!drawn) {
+        event.preventDefault();
+        alert('Please draw your visible signature before continuing.');
+        return;
+      }
+      document.getElementById('signatureData').value = canvas.toDataURL('image/png');
+    });
+  });
+</script>
+<% } %>

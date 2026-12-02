@@ -1,519 +1,607 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-   <!-- basic -->
-   <meta charset="utf-8">
-   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-   <!-- mobile metas -->
-   <meta name="viewport" content="width=device-width, initial-scale=1">
-   <meta name="viewport" content="initial-scale=1, maximum-scale=1">
-   <!-- site metas -->
-   <title>LRMS Home</title>
-   <meta name="keywords" content="">
-   <meta name="description" content="">
-   <meta name="author" content="">
-   <!-- bootstrap css -->
-   <link rel="stylesheet" href="css/bootstrap.min.css">
-   <!-- style css -->
-   <link rel="stylesheet" href="css/style.css">
-   <!-- Responsive-->
-   <link rel="stylesheet" href="css/responsive.css">
-   <!-- fevicon -->
-   <link rel="icon" href="" type="image/gif" />
-   <!-- Scrollbar Custom CSS -->
-   <link rel="stylesheet" href="css/jquery.mCustomScrollbar.min.css">
-   <!-- awesome fontfamily -->
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-   <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-      integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN"
-      crossorigin="anonymous"></script>
-   <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
-      integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q"
-      crossorigin="anonymous"></script>
-   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
-      integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl"
-      crossorigin="anonymous"></script>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TerraLedger — Enterprise Blockchain Land Registry &amp; Title Management</title>
+  <meta name="description" content="Secure, transparent, and tamper-proof land record management and ownership transfer powered by Hyperledger Fabric." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- UI Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+
+  <!-- Enterprise Design System -->
+  <link rel="stylesheet" href="css/enterprise.css" />
+  <link rel="stylesheet" href="css/landing.css" />
 </head>
-<!-- body -->
+<body>
 
-<body class="main-layout">
-   <!-- loader  -->
-   <div class="loader_bg">
-      <div class="loader"><img src="images/loading.gif" alt="" /></div>
-   </div>
-   <!-- end loader -->
+  <!-- Top Navigation -->
+  <nav id="landingNav" class="navbar navbar-expand-lg navbar-dark fixed-top tl-nav-glass py-3">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="/">
+        <span class="tl-brand-mark">
+          <i data-lucide="landmark" style="width:20px;height:20px;"></i>
+        </span>
+        <span class="d-flex flex-column lh-1">
+          <span class="fw-bold text-white fs-5 font-display">TerraLedger</span>
+          <span style="font-size:0.65rem;letter-spacing:0.1em;color:#94a3b8;" class="text-uppercase fw-semibold">LRMS Blockchain</span>
+        </span>
+      </a>
 
-   <div class="wrapper">
-      <div id="content">
-         <!-- section -->
-         <section id="home" class="top_section">
-            <div class="row">
-               <div class="col-lg-12">
-                  <!-- header -->
-                  <header>
-                     <!-- header inner -->
-                     <div class="container">
-                        <div class="row">
-                           <div class="col-lg-3 logo_section">
-                              <div class="full">
-                                 <div class="center-desk">
-                                    <div class="logo"> <a href="index.html"><img src="images/logo.png" alt="#"></a>
-                                    </div>
-                                 </div>
-                              </div>
-                           </div>
-                           <div class="col-lg-9">
-                              <div class="right_header_info">
-                                 <ul>
-                                    <!-- <li><img style="margin-right: 15px;" src="images/phone_icon.png" alt="#" /><a href="#">987-654-3210</a></li> -->
-                                    <!-- <li><img style="margin-right: 15px;" src="images/mail_icon.png" alt="#" /><a href="#">demo@gmail.com</a></li> -->
-                                    <li><img style="margin-right: 15px; height: 35px; width: 35px;"
-                                          src="images/login.png" alt="#" /><a href="/register_user_form">SignUp</a></li>
-                                    <li><img style="margin-right: 15px; height: 35px; width: 35px;"
-                                          src="images/login.png" alt="#" /><a href="/login_form">Login</a></li>
-                                 </ul>
-                              </div>
-                           </div>
-                        </div>
-                     </div>
-                     <!-- end header inner -->
-                  </header>
-                  <section>
-                     <div class="container-fluid">
-                        <div class="row">
-                           <div class="col-md-5">
-                              <div class="full slider_cont_section">
-                                 <h4>Welcome</h4>
-                                 <h3 style="font-size: 80px; color: black;">HOME</h3>
-                                 <p style="font-size: 20px; color: black;font-weight: bold;"> Welcome to the land
-                                    management system using Blockchain.
-                                    Feel free and secure to sell and buy land using this platform.</p>
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarLanding" aria-controls="navbarLanding" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
 
-                                 <div class="button_section">
+      <div class="collapse navbar-collapse" id="navbarLanding">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
+          <li class="nav-item"><a class="nav-link text-light opacity-75 fw-medium" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link text-light opacity-75 fw-medium" href="#why_choose_us">Capabilities</a></li>
+          <li class="nav-item"><a class="nav-link text-light opacity-75 fw-medium" href="#about">Workflow</a></li>
+          <li class="nav-item"><a class="nav-link text-light opacity-75 fw-medium" href="#architecture">Architecture</a></li>
+          <li class="nav-item"><a class="nav-link text-light opacity-75 fw-medium" href="#team">Team</a></li>
+          <li class="nav-item"><a class="nav-link text-light opacity-75 fw-medium" href="#contact">Contact</a></li>
+        </ul>
 
-                                    <a href="#why_choose_us">Why</a>
-                                    <break></break>
-                                    <a href="#about">About </a>
-                                 </div>
-                              </div>
-                           </div>
-                           <div class="col-md-7">
-                              <div id="slider_main" class="carousel slide" data-ride="carousel">
-                                 <!-- The slideshow -->
-                                 <div class="carousel-inner">
-                                    <div class="carousel-item active">
-                                       <img src="images/slider_1.png" alt="First car image" />
-                                    </div>
-                                    <div class="carousel-item">
-                                       <img src="images/slider_2.png" alt="Second car image" />
-                                    </div>
-                                 </div>
-                                 <div class="full center">
-                                    <a class="carousel-control-prev" href="#slider_main" data-slide="prev">
-                                       <i class="fa fa-angle-left" aria-hidden="true"></i>
-                                    </a>
-                                    <a class="carousel-control-next" href="#slider_main" data-slide="next">
-                                       <i class="fa fa-angle-right" aria-hidden="true"></i>
-                                    </a>
-                                 </div>
-                              </div>
-                           </div>
-                        </div>
-                     </div>
-                  </section>
-                  <!-- end header -->
-               </div>
-            </div>
-         </section>
-         <!-- end section -->
-
-         <!-- section -->
-         <div id="about" class="section layout_padding">
-            <div class="container">
-
-               <div class="row">
-
-                  <div class="col-lg-4 margin_top_30">
-                     <div class="full margin_top_30">
-                        <h3 class="main_heading _left_side margin_top_30">About Us</h3>
-                        <p class="large">Welcome to our Land Management System using Blockchain. Our mission is to
-                           provide a secure, transparent, and efficient platform for managing land ownership and
-                           transactions.
-
-                        </p>
-                     </div>
-                     <div class="full button_section margin_top_30">
-                        <a href="#">Read More</a>
-                     </div>
-                  </div>
-
-                  <div class="col-lg-8">
-                     <div class="full margin_top_50_rs">
-                        <img class="img-responsive" src="images/about_us.png" alt="#" />
-                     </div>
-                  </div>
-
-               </div>
-
-            </div>
-         </div>
-         <!-- end section -->
-
-         <!-- section -->
-         <div class="section layout_padding padding_top_0">
-            <div class="container">
-
-               <div class="row">
-
-                  <div class="col-lg-8">
-                     <div class="full text_align_right r-img">
-                        <img class="img-responsive" src="images/about_us_2.png" alt="#" />
-                     </div>
-                  </div>
-
-                  <div class="col-lg-4 margin_top_30">
-                     <div class="full margin_top_30">
-                        <h3 class="main_heading _left_side margin_top_30">Lands</h3>
-                        <p class="large">Signup or Login into the System in order to generate fard, register land in the
-                           system or transfer the ownership of land.</p>
-                     </div>
-                     <div class="full button_section margin_top_30">
-                        <a href="#">See More</a>
-                     </div>
-                  </div>
-
-               </div>
-
-            </div>
-         </div>
-         <!-- end section -->
-
-         <!-- section -->
-         <section id="why_choose_us" class="dark_bg_blue layout_padding cross_layout padding_top_0">
-            <div class="container">
-               <div class="row">
-                  <div class="col-md-12">
-                     <div class="full center">
-                        <h2 class="heading_main orange_heading">Why Choose Us</h2>
-                     </div>
-                  </div>
-               </div>
-               <div class="row">
-                  <div class="col-lg-4">
-                     <div class="full">
-                        <div class="choose_blog text_align_center">
-                           <img src="images/c1_icon.png" />
-                           <h4>TRANSPARENCY</h4>
-                           <p>Our land management system using blockchain provides transparency in land transactions. All data is recorded on a decentralized blockchain network that is accessible to all authorized parties.</p>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-lg-4">
-                     <div class="full">
-                        <div class="choose_blog text_align_center">
-                           <img src="images/c2_icon.png" />
-                           <h4> EFFICIENCY </h4>
-                           <p>The LRMS is designed to be efficient, saving time and resources for users in land transactions. With smart contracts, land transactions can be completed faster and efficient.</p>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-lg-4">
-                     <div class="full">
-                        <div class="choose_blog text_align_center">
-                           <img src="images/c3_icon.png" />
-                           <h4>SECURITY</h4>
-                           <p>Blockchain technology provides unparalleled security for land transactions. The decentralized network ensures that there is no single point of failure, reducing the risk of data breaches, hacking, and fraud.</p>
-                        </div>
-                     </div>
-                  </div>
-                  <div class="col-md-12 margin_top_30">
-                     <!-- <div class="full center button_section margin_top_30">
-                        <a class="margin_top_30" href="#">Read More</a>
-                     </div> -->
-                  </div>
-               </div>
-            </div>
-         </section>
-         <!-- end section -->
-
-         <!-- section -->
-         <section id="testimonial" class="dark_bg_orange layout_padding cross_layout_o padding_top_0">
-            <div class="container">
-               <div class="row">
-                  <div class="col-md-12">
-                     <div class="full center">
-                        <h2 class="heading_main orange_heading">TEAM MEMBERS</h2>
-                     </div>
-                  </div>
-               </div>
-               <div class="row">
-                  <div class="col-md-12">
-                     <div class="full">
-                        <div id="testimonial_slider" class="carousel slide" data-ride="carousel">
-                           <!-- Indicators -->
-                           <ul class="carousel-indicators">
-                              <li data-target="#testimonial_slider" data-slide-to="0" class="active"></li>
-                              <li data-target="#testimonial_slider" data-slide-to="1"></li>
-                              <li data-target="#testimonial_slider" data-slide-to="2"></li>
-                           </ul>
-                           <!-- The slideshow -->
-                           <div class="carousel-inner">
-                              <div class="carousel-item active">
-                                 <div class="testomonial_section">
-                                    <div class="full center">
-                                       <div class="client_img">
-                                          <img src="images/testimonial_1.png" alt="#" />
-                                       </div>
-                                    </div>
-                                    <div class="full testimonial_cont text_align_center">
-                                       <p><strong>JAWAD AHMED</strong><br><strong
-                                             class="ornage_color">Integrating Frontend With Blockchain</strong><br><i>Using the InterPlanetary File System(IPFS) is a protocol, hypermedia and file sharing peer-to-peer network for storing and sharing data in a distributed file system. IPFS uses content-addressing to uniquely identify each file in a global namespace connecting IPFS hosts. And running the system using Node Express.</i></p>
-                                       <div class="full text_align_center margin_top_30">
-                                          <img src="images/testimonial_qoute.png">
-                                       </div>
-                                    </div>
-                                 </div>
-                              </div>
-
-                              <div class="carousel-item">
-
-                                 <div class="testomonial_section">
-                                    <div class="full center">
-                                       <div class="client_img">
-                                          <img src="images/testimonial_2.png" alt="#" />
-                                       </div>
-                                    </div>
-                                    <div class="full testimonial_cont text_align_center">
-                                       <p><strong>SHARJEEL AKRAM</strong><br><strong
-                                             class="ornage_color">Responsible For Network</strong><br><i>I am responsible for designing, implementing, and maintaining the blockchain land management network that is used to record land ownership and transaction data. Designing the blockchain network architecture, including the consensus mechanism, network nodes, and data structure.</i></p>
-                                       <div class="full text_align_center margin_top_30">
-                                          <img src="images/testimonial_qoute.png">
-                                       </div>
-                                    </div>
-                                 </div>
-
-                              </div>
-
-                              <div class="carousel-item">
-
-                                 <div class="testomonial_section">
-                                    <div class="full center">
-                                       <div class="client_img">
-                                          <img src="images/testimonial.png" alt="#" />
-                                       </div>
-                                    </div>
-                                    <div class="full testimonial_cont text_align_center">
-                                       <p><strong>MIAN MUHAMMAD ZUBAIR</strong><br><strong
-                                             class="ornage_color">Responsible For Coding Functionalities</strong><br><i>I am responsible for designing, implementing, and maintaining the blockchain land management chaincode. Developing chaincode in JavaScript to enable secure and efficient transactions on the network.  </i></p>
-                                       <div class="full text_align_center margin_top_30">
-                                          <img src="images/testimonial_qoute.png">
-                                       </div>
-                                    </div>
-                                 </div>
-
-                              </div>
-
-                           </div>
-
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </section>
-         <!-- end section -->
-
-         <!-- section -->
-         <section id="contact" class="dark_bg_blue layout_padding cross_layout padding_top_0 margin_top_0">
-            <div class="container">
-               <div class="row">
-                  <div class="col-md-12">
-                     <div class="full center">
-                        <h2 class="heading_main orange_heading">Contact Us</h2>
-                     </div>
-                  </div>
-               </div>
-               <div class="center">
-                  <div class="col-md-6">
-                     <div class="full">
-                        <div class="contact_form">
-                           <form>
-                              <fieldset class="row">
-                                 <div class="col-md-12">
-                                    <div class="full field">
-                                       <input type="text" placeholder="Your Name" name="name" />
-                                    </div>
-                                 </div>
-                                 <div class="col-md-12">
-                                    <div class="full field">
-                                       <input type="email" placeholder="Email" name="email" />
-                                    </div>
-                                 </div>
-                                 <div class="col-md-12">
-                                    <div class="full field">
-                                       <input type="text" placeholder="Phone" name="number" />
-                                    </div>
-                                 </div>
-                                 <div class="col-md-12">
-                                    <div class="full field">
-                                       <textarea placeholder="Message"></textarea>
-                                    </div>
-                                 </div>
-                                 <div class="col-md-12">
-                                    <div class="full center">
-                                       <button class="submit_bt">Send</button>
-                                    </div>
-                                 </div>
-                              </fieldset>
-                           </form>
-                        </div>
-                     </div>
-                  </div>
-                  <!-- <div class="col-md-6">
-                     <div class="full map_section">
-                        <div id="map">
-                        </div>
-                     </div>
-                  </div> -->
-               </div>
-            </div>
-         </section>
-         <!-- end section -->
-
-         <!-- footer -->
-         <!--
-         <footer>
-            <div class="container">
-               <div class="row">
-                  <div class="col-md-6">
-                     <div class="full">
-                        <h3>AVALON MOTORS</h3>
-                     </div>
-                  </div>
-                  <div class="col-md-6">
-                     <div class="full">
-                        <ul class="social_links">
-                           <li><a href="#"><i class="fa fa-facebook-f"></i></a></li>
-                           <li><a href="#"><i class="fa fa-twitter"></i></a></li>
-                           <li><a href="#"><i class="fa fa-instagram"></i></a></li>
-                        </ul>
-                     </div>
-                  </div>
-                  <div class="col-md-4">
-                     <div class="full">
-                        <h4 class="widget_heading">SUBSCRIBE</h4>
-                     </div>
-                     <div class="full subribe_form">
-                        <form>
-                           <fieldset>
-                              <div class="field">
-                                 <input type="email" name="mail" placeholder="Enter your email" />
-                              </div>
-                              <div class="field">
-                                 <button class="submit_bt">Sumbit</button>
-                              </div>
-                           </fieldset>
-                        </form>
-                     </div>
-                  </div>
-                  <div class="col-md-4">
-                     <div class="full">
-                        <h4 class="widget_heading">Usefull Links</h4>
-                     </div>
-                     <div class="full f_menu">
-                        <ul>
-                           <li><a href="#">Home</a></li>
-                           <li><a href="#">About</a></li>
-                           <li><a href="#">Our Cars</a></li>
-                           <li><a href="#">Services</a></li>
-                           <li><a href="#">Testimonial</a></li>
-                        </ul>
-                     </div>
-                  </div>
-                  <div class="col-md-4">
-                     <div class="full">
-                        <h4 class="widget_heading">Contact Details</h4>
-                        <div class="full cont_footer">
-                           <p><strong>AVALON Car : Adderess</strong><br><br>Newyork 10012, USA<br>Phone: +987 654
-                              3210<br>demo@gmail.com</p>
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </footer>
-         <!-- end footer -->
-
-         <!-- copyright -->
-
-         <div class="cpy_right">
-            <div class="container">
-               <div class="row">
-                  <div class="col-md-12">
-                     <div class="full">
-                        <p>© 2023 All Rights Reserved. Design by Namal Student</a>
-                        </p>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </div>
-
-         <!-- right copyright -->
-
+        <div class="d-flex align-items-center gap-2">
+          <a href="/admin/login" class="btn btn-sm px-3 py-2 rounded-3 fw-semibold d-inline-flex align-items-center gap-1" style="background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fcd34d;">
+            <i data-lucide="crown" style="width:14px;height:14px;"></i>
+            <span>Super Admin</span>
+          </a>
+          <a href="/login_form" class="btn btn-outline-light btn-sm px-3 py-2 rounded-3 fw-semibold d-inline-flex align-items-center gap-2">
+            <i data-lucide="log-in" style="width:15px;height:15px;"></i>
+            <span>Sign In</span>
+          </a>
+          <a href="/register_user_form" class="btn btn-tl-primary btn-sm px-3 py-2 d-inline-flex align-items-center gap-2">
+            <i data-lucide="user-plus" style="width:15px;height:15px;"></i>
+            <span>Register Account</span>
+          </a>
+        </div>
       </div>
-   </div>
+    </div>
+  </nav>
 
-   <div class="overlay"></div>
+  <!-- Hero Section -->
+  <section id="home" class="tl-hero">
+    <div class="tl-hero-grid"></div>
+    <div class="container position-relative">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6" data-aos="fade-up">
+          <div class="tl-hero-pill mb-4">
+            <span class="tl-pulse-dot"></span>
+            <span>Hyperledger Fabric 2.2 • Org1MSP Permissioned Ledger</span>
+          </div>
 
-   <!-- Javascript files-->
-   <script src="js/jquery.min.js"></script>
-   <script src="js/popper.min.js"></script>
-   <script src="js/bootstrap.bundle.min.js"></script>
-   <!-- Scrollbar Js Files -->
-   <script src="js/jquery.mCustomScrollbar.concat.min.js"></script>
-   <script src="js/custom.js"></script>
-   <script type="text/javascript">
-      $(document).ready(function () {
-         $("#sidebar").mCustomScrollbar({
-            theme: "minimal"
-         });
+          <h1 class="tl-hero-title mb-4">
+            Immutable <span class="tl-text-gradient">Land Registry</span> &amp; Verified Title Transfers
+          </h1>
 
-         $('#dismiss, .overlay').on('click', function () {
-            $('#sidebar').removeClass('active');
-            $('.overlay').removeClass('active');
-         });
+          <p class="lead text-slate-300 mb-4" style="color:#cbd5e1;font-size:1.08rem;line-height:1.7;">
+            TerraLedger modernizes land record administration with cryptographic provenance, smart-contract ownership transfers, and role-based Patwari &amp; citizen governance—eliminating title fraud and manual bottlenecks.
+          </p>
 
-         $('#sidebarCollapse').on('click', function () {
-            $('#sidebar').addClass('active');
-            $('.overlay').addClass('active');
-            $('.collapse.in').toggleClass('in');
-            $('a[aria-expanded=true]').attr('aria-expanded', 'false');
-         });
-      });
-   </script>
+          <div class="d-flex flex-wrap gap-3 mb-5">
+            <a href="/login_form" class="btn btn-tl-primary px-4 py-3 d-inline-flex align-items-center gap-2">
+              <span>Launch Registry Portal</span>
+              <i data-lucide="arrow-right" style="width:18px;height:18px;"></i>
+            </a>
+            <a href="/register_user_form" class="btn btn-outline-light px-4 py-3 rounded-3 fw-semibold d-inline-flex align-items-center gap-2">
+              <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+              <span>Enroll Citizen Identity</span>
+            </a>
+          </div>
 
-   <script>
-      function initMap() {
-         var map = new google.maps.Map(document.getElementById('map'), {
-            zoom: 11,
-            center: { lat: 40.645037, lng: -73.880224 },
-         });
+          <div class="row g-3 pt-3 border-top border-secondary border-opacity-25">
+            <div class="col-4">
+              <div class="fw-bold fs-4 text-white font-display">100%</div>
+              <div class="small" style="color:#94a3b8;">Immutable Audit Trail</div>
+            </div>
+            <div class="col-4">
+              <div class="fw-bold fs-4 text-white font-display">X.509</div>
+              <div class="small" style="color:#94a3b8;">CA Identity Certificates</div>
+            </div>
+            <div class="col-4">
+              <div class="fw-bold fs-4 text-white font-display">RBAC</div>
+              <div class="small" style="color:#94a3b8;">Creator &amp; Owner Checks</div>
+            </div>
+          </div>
+        </div>
 
-         var image = 'images/location_point.png';
-         var beachMarker = new google.maps.Marker({
-            position: { lat: 40.645037, lng: -73.880224 },
-            map: map,
-            icon: image
-         });
+        <!-- Live Simulated Ledger Title Card -->
+        <div class="col-lg-6" data-aos="fade-left" data-aos-delay="120">
+          <div class="tl-ledger-preview">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+              <div class="d-flex align-items-center gap-2">
+                <span class="tl-badge tl-badge-emerald">
+                  <i data-lucide="check-circle-2" style="width:13px;height:13px;"></i>
+                  Verified Fard Record
+                </span>
+                <span class="font-mono small" style="color:#94a3b8;">ch: mychannel</span>
+              </div>
+              <span class="font-mono small" style="color:#34d399;">block #1849</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-start mb-4">
+              <div>
+                <div class="text-uppercase small fw-semibold mb-1" style="color:#94a3b8;letter-spacing:0.08em;">Parcel Identifier</div>
+                <div class="fs-3 fw-bold font-mono text-white">LAND-MIANWALI-530</div>
+                <div class="small mt-1 d-flex align-items-center gap-1" style="color:#cbd5e1;">
+                  <i data-lucide="map-pin" style="width:14px;height:14px;color:#34d399;"></i>
+                  <span>Mianwali • Isakhel • Mauza 530, Punjab, Pakistan</span>
+                </div>
+              </div>
+              <div class="text-end">
+                <div class="small" style="color:#94a3b8;">Assessed Value</div>
+                <div class="fs-5 fw-bold text-white font-display">PKR 8,500,000</div>
+                <div class="small font-mono" style="color:#38bdf8;">5,445 Sq Ft (20 Marla)</div>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-4">
+              <div class="col-sm-6">
+                <div class="tl-ledger-row">
+                  <div class="small" style="color:#94a3b8;">Current Legal Owner</div>
+                  <div class="fw-semibold text-white d-flex align-items-center gap-2 mt-1">
+                    <i data-lucide="user-check" style="width:15px;height:15px;color:#34d399;"></i>
+                    <span>Jawad (Org1MSP)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="tl-ledger-row">
+                  <div class="small" style="color:#94a3b8;">Smart Contract</div>
+                  <div class="fw-semibold text-white font-mono d-flex align-items-center gap-2 mt-1">
+                    <i data-lucide="file-code-2" style="width:15px;height:15px;color:#38bdf8;"></i>
+                    <span>basic :: TransferAsset</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tl-ledger-row">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small fw-semibold text-uppercase" style="color:#94a3b8;letter-spacing:0.06em;">Recent Provenance Events</span>
+                <span class="font-mono" style="font-size:0.72rem;color:#64748b;">SHA-256 Verified</span>
+              </div>
+              <div class="d-flex flex-column gap-2 small">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span style="color:#e2e8f0;"><i data-lucide="git-commit-horizontal" style="width:14px;height:14px;color:#34d399;" class="me-1"></i> CreateAsset committed by Patwari</span>
+                  <span class="font-mono" style="color:#94a3b8;font-size:0.75rem;">tx: 9f4a..c12e</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span style="color:#e2e8f0;"><i data-lucide="repeat" style="width:14px;height:14px;color:#38bdf8;" class="me-1"></i> Buyer Request &rarr; TransferAsset Executed</span>
+                  <span class="font-mono" style="color:#94a3b8;font-size:0.75rem;">tx: 3b8d..77a1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Capabilities Section -->
+  <section id="why_choose_us" class="tl-section-pad bg-white">
+    <div class="container">
+      <div class="text-center max-w-2xl mx-auto mb-5" data-aos="fade-up">
+        <span class="tl-badge tl-badge-emerald mb-3">Enterprise Capabilities</span>
+        <h2 class="fw-bold display-6 mb-3">Built for High-Integrity Land Administration</h2>
+        <p class="text-secondary mx-auto" style="max-width:660px;">
+          Combining permissioned distributed ledger consensus with structured revenue records (District, Tehsil, Mauza, Khatuni) for end-to-end land governance.
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="50">
+          <div class="tl-feature-card">
+            <div class="tl-feature-icon" style="background:#ecfdf5;color:#059669;">
+              <i data-lucide="shield-check" style="width:24px;height:24px;"></i>
+            </div>
+            <h5 class="fw-bold mb-2">Cryptographic Immutability</h5>
+            <p class="text-secondary small mb-0 lh-lg">
+              Every parcel registration and ownership transfer is endorsed by peer nodes and committed deterministically to Hyperledger Fabric, eliminating unauthorized record tampering.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="tl-feature-card">
+            <div class="tl-feature-icon" style="background:#eff6ff;color:#2563eb;">
+              <i data-lucide="key-round" style="width:24px;height:24px;"></i>
+            </div>
+            <h5 class="fw-bold mb-2">X.509 Wallet &amp; CA Enrollment</h5>
+            <p class="text-secondary small mb-0 lh-lg">
+              Citizens and Patwaris receive dedicated Fabric CA cryptographic identities bound to their 13-digit CNIC and scrypt-hashed credentials for dual-layer authentication.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="150">
+          <div class="tl-feature-card">
+            <div class="tl-feature-icon" style="background:#fffbeb;color:#d97706;">
+              <i data-lucide="file-check-2" style="width:24px;height:24px;"></i>
+            </div>
+            <h5 class="fw-bold mb-2">Instant Fard &amp; Title Lookup</h5>
+            <p class="text-secondary small mb-0 lh-lg">
+              Query any Land ID directly from world state in milliseconds to verify current ownership, area in square feet, revenue address, and assessed valuation.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+          <div class="tl-feature-card">
+            <div class="tl-feature-icon" style="background:#f5f3ff;color:#7c3aed;">
+              <i data-lucide="arrow-left-right" style="width:24px;height:24px;"></i>
+            </div>
+            <h5 class="fw-bold mb-2">Controlled Transfer Workflow</h5>
+            <p class="text-secondary small mb-0 lh-lg">
+              Buyers submit purchase requests on listed properties while sellers approve or decline requests in real time—triggering atomic chaincode ownership updates.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="250">
+          <div class="tl-feature-card">
+            <div class="tl-feature-icon" style="background:#ecfeff;color:#0891b2;">
+              <i data-lucide="history" style="width:24px;height:24px;"></i>
+            </div>
+            <h5 class="fw-bold mb-2">Full Provenance Audit History</h5>
+            <p class="text-secondary small mb-0 lh-lg">
+              Inspect the complete historical chain of custody for any asset via <code>GetAssetHistory</code>, providing verifiable evidence for banks, courts, and buyers.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
+          <div class="tl-feature-card">
+            <div class="tl-feature-icon" style="background:#fef2f2;color:#dc2626;">
+              <i data-lucide="user-cog" style="width:24px;height:24px;"></i>
+            </div>
+            <h5 class="fw-bold mb-2">Role-Based Patwari Governance</h5>
+            <p class="text-secondary small mb-0 lh-lg">
+              Dedicated Patwari Registrar Console and chaincode attribute checks (<code>role === creator</code>) ensure only authorized registrars issue new land records.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflow Section -->
+  <section id="about" class="tl-section-pad" style="background-color:#f8fafc;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5" data-aos="fade-right">
+          <span class="tl-badge tl-badge-blue mb-3">End-to-End Lifecycle</span>
+          <h2 class="fw-bold display-6 mb-3">From Citizen Onboarding to Final Deed Transfer</h2>
+          <p class="text-secondary mb-4 lh-lg">
+            Our platform bridges traditional Pakistani land revenue classifications (District, Tehsil, Mauza, Khatuni) with enterprise distributed ledger execution.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/register_user_form" class="btn btn-tl-navy">Create Account</a>
+            <a href="/login_form" class="btn btn-outline-secondary rounded-3 fw-semibold">Sign In to Portal</a>
+          </div>
+        </div>
+
+        <div class="col-lg-7" data-aos="fade-left">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="tl-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <span class="tl-step-number">01</span>
+                  <h6 class="fw-bold mb-0">CA Identity Enrollment</h6>
+                </div>
+                <p class="text-secondary small mb-0">
+                  Register with Full Name, 13-digit CNIC, Email, and Mobile. Fabric CA issues an X.509 certificate into the secure wallet.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="tl-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <span class="tl-step-number">02</span>
+                  <h6 class="fw-bold mb-0">Parcel Registration</h6>
+                </div>
+                <p class="text-secondary small mb-0">
+                  Authorized creators submit Land ID, District, Tehsil, Mauza, Khatuni, Area, and Valuation to commit the record on-chain.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="tl-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <span class="tl-step-number">03</span>
+                  <h6 class="fw-bold mb-0">Purchase Request &amp; Review</h6>
+                </div>
+                <p class="text-secondary small mb-0">
+                  Buyers browse verified assets and submit purchase requests. Sellers inspect incoming bids in their Received Requests console.
+                </p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="tl-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <span class="tl-step-number">04</span>
+                  <h6 class="fw-bold mb-0">Smart Contract Transfer</h6>
+                </div>
+                <p class="text-secondary small mb-0">
+                  Owner approval verifies asset ownership on-chain via <code>checkOwner</code> and executes <code>TransferAsset</code> atomically.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture Band -->
+  <section id="architecture" class="tl-section-pad text-white" style="background:linear-gradient(155deg,#090e1a 0%,#0f172a 100%);">
+    <div class="container">
+      <div class="text-center mb-5" data-aos="fade-up">
+        <span class="tl-badge tl-badge-emerald mb-3">System Architecture</span>
+        <h2 class="fw-bold display-6 mb-2">Dual-Layer Enterprise Infrastructure</h2>
+        <p style="color:#94a3b8;max-width:640px;" class="mx-auto">
+          Designed for high-throughput query responsiveness while anchoring ownership truth on Hyperledger Fabric.
+        </p>
+      </div>
+
+      <div class="row g-4 align-items-stretch">
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="50">
+          <div class="tl-arch-box h-100">
+            <div class="d-flex align-items-center gap-2 mb-3 text-emerald-400" style="color:#34d399;">
+              <i data-lucide="layout-dashboard" style="width:20px;height:20px;"></i>
+              <span class="fw-bold text-uppercase small">Presentation Tier</span>
+            </div>
+            <h5 class="fw-bold mb-2">Enterprise Web Portal</h5>
+            <p class="small mb-0" style="color:#94a3b8;">
+              Express.js &amp; EJS workspace powered by Bootstrap 5, DataTables, Chart.js, SweetAlert2, and real-time client validation.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="tl-arch-box h-100">
+            <div class="d-flex align-items-center gap-2 mb-3" style="color:#38bdf8;">
+              <i data-lucide="database" style="width:20px;height:20px;"></i>
+              <span class="fw-bold text-uppercase small">Identity &amp; Request Index</span>
+            </div>
+            <h5 class="fw-bold mb-2">MySQL &amp; X.509 Wallet</h5>
+            <p class="small mb-0" style="color:#94a3b8;">
+              Manages CNIC-to-identity bindings, scrypt password verification, land revenue metadata, and buyer-seller transfer workflow states.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="150">
+          <div class="tl-arch-box h-100">
+            <div class="d-flex align-items-center gap-2 mb-3" style="color:#a78bfa;">
+              <i data-lucide="blocks" style="width:20px;height:20px;"></i>
+              <span class="fw-bold text-uppercase small">Consensus Tier</span>
+            </div>
+            <h5 class="fw-bold mb-2">Hyperledger Fabric Ledger</h5>
+            <p class="small mb-0" style="color:#94a3b8;">
+              CouchDB world state and deterministic JavaScript chaincode (<code>basic</code>) running on <code>mychannel</code> with full transaction history.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Section -->
+  <section id="team" class="tl-section-pad bg-white">
+    <div class="container">
+      <div class="text-center mb-5" data-aos="fade-up">
+        <span class="tl-badge tl-badge-slate mb-3">Engineering Team</span>
+        <h2 class="fw-bold display-6 mb-2">Built by Blockchain &amp; Systems Engineers</h2>
+        <p class="text-secondary mx-auto" style="max-width:600px;">
+          Final Year Project team behind the TerraLedger Blockchain Land Management System.
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="50">
+          <div class="tl-team-card">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <img src="images/testimonial_1.png" alt="Jawad Ahmed" class="tl-team-avatar" onerror="this.style.display='none'" />
+              <div>
+                <h5 class="fw-bold mb-1">Jawad Ahmed</h5>
+                <span class="tl-badge tl-badge-emerald">Frontend &amp; Blockchain Integration</span>
+              </div>
+            </div>
+            <p class="text-secondary small mb-0 lh-lg">
+              Led Express.js application integration, decentralized IPFS storage research, and connecting user workflows to Hyperledger Fabric gateways.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="tl-team-card">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <img src="images/testimonial_2.png" alt="Sharjeel Akram" class="tl-team-avatar" onerror="this.style.display='none'" />
+              <div>
+                <h5 class="fw-bold mb-1">Sharjeel Akram</h5>
+                <span class="tl-badge tl-badge-blue">Network Architecture</span>
+              </div>
+            </div>
+            <p class="text-secondary small mb-0 lh-lg">
+              Designed and maintained the Hyperledger Fabric network topology, peer organizations, Certificate Authorities, consensus ordering, and CouchDB state.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="150">
+          <div class="tl-team-card">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <img src="images/testimonial.png" alt="Mian Muhammad Zubair" class="tl-team-avatar" onerror="this.style.display='none'" />
+              <div>
+                <h5 class="fw-bold mb-1">Mian Muhammad Zubair</h5>
+                <span class="tl-badge tl-badge-amber">Smart Contracts &amp; Chaincode</span>
+              </div>
+            </div>
+            <p class="text-secondary small mb-0 lh-lg">
+              Engineered deterministic JavaScript chaincode functions including asset issuance, attribute-based access control, ownership transfers, and audit queries.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="tl-section-pad" style="background-color:#f8fafc;border-top:1px solid #e2e8f0;">
+    <div class="container">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-5" data-aos="fade-right">
+          <span class="tl-badge tl-badge-emerald mb-3">Support &amp; Inquiries</span>
+          <h2 class="fw-bold display-6 mb-3">Connect with the Registry Desk</h2>
+          <p class="text-secondary mb-4 lh-lg">
+            Have questions about enrolling your identity, verifying a land record, or deploying TerraLedger for municipal administration? Send us a message.
+          </p>
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <span class="tl-kpi-icon" style="background:#ecfdf5;color:#059669;">
+                <i data-lucide="building-2" style="width:20px;height:20px;"></i>
+              </span>
+              <div>
+                <div class="fw-semibold small">Digital Land Registry Unit</div>
+                <div class="text-secondary small">Org1MSP • Hyperledger Fabric Test Network</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <span class="tl-kpi-icon" style="background:#eff6ff;color:#2563eb;">
+                <i data-lucide="clock" style="width:20px;height:20px;"></i>
+              </span>
+              <div>
+                <div class="fw-semibold small">24/7 Automated Ledger Verification</div>
+                <div class="text-secondary small">Deterministic state queries &amp; provenance audit</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7" data-aos="fade-left">
+          <div class="tl-card p-4 p-md-5">
+            <h4 class="fw-bold mb-1">Send an Inquiry</h4>
+            <p class="text-secondary small mb-4">All fields are validated before submission.</p>
+
+            <form id="contactForm" data-enterprise-form data-client-only="true" data-success-title="Inquiry Submitted" data-success-text="Thank you! Your message has been validated and logged for the TerraLedger team." novalidate>
+              <div class="tl-validation-summary"></div>
+              <div class="row g-3">
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="contactName">Full Name <span class="tl-required">*</span></label>
+                  <input type="text" id="contactName" name="name" class="form-control tl-form-control" placeholder="e.g. Ayesha Khan" data-validate="required|fullName" />
+                  <div class="tl-field-error" id="contactName-error"></div>
+                </div>
+                <div class="col-md-6 tl-field-group">
+                  <label class="tl-form-label" for="contactEmail">Email Address <span class="tl-required">*</span></label>
+                  <input type="email" id="contactEmail" name="email" class="form-control tl-form-control" placeholder="name@example.com" data-validate="required|email" />
+                  <div class="tl-field-error" id="contactEmail-error"></div>
+                </div>
+                <div class="col-12 tl-field-group">
+                  <label class="tl-form-label" for="contactPhone">Phone Number <span class="tl-required">*</span></label>
+                  <input type="tel" id="contactPhone" name="number" class="form-control tl-form-control" placeholder="03001234567" data-validate="required|phone" />
+                  <div class="tl-field-error" id="contactPhone-error"></div>
+                </div>
+                <div class="col-12 tl-field-group">
+                  <label class="tl-form-label" for="contactMessage">Message <span class="tl-required">*</span></label>
+                  <textarea id="contactMessage" name="message" rows="4" class="form-control tl-form-control" placeholder="Describe your inquiry or land verification question..." data-validate="required|minlen:10|maxlen:1000"></textarea>
+                  <div class="tl-field-error" id="contactMessage-error"></div>
+                </div>
+                <div class="col-12 mt-3">
+                  <button type="submit" class="btn btn-tl-primary px-4 py-2 w-100 d-inline-flex align-items-center justify-content-center gap-2">
+                    <i data-lucide="send" style="width:16px;height:16px;"></i>
+                    <span>Send Message</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Enterprise Footer -->
+  <footer class="tl-footer">
+    <div class="container">
+      <div class="row g-4 pb-4 border-bottom border-secondary border-opacity-25">
+        <div class="col-lg-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="tl-brand-mark">
+              <i data-lucide="landmark" style="width:18px;height:18px;"></i>
+            </span>
+            <span class="fw-bold text-white fs-5 font-display">TerraLedger</span>
+          </div>
+          <p class="small mb-0 lh-lg">
+            Enterprise Land Record Management System built on Hyperledger Fabric, Node.js, Express, and MySQL.
+          </p>
+        </div>
+        <div class="col-6 col-lg-2 offset-lg-2">
+          <h6 class="text-white fw-semibold mb-3">Platform</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 small">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#why_choose_us">Capabilities</a></li>
+            <li><a href="#about">Workflow</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="text-white fw-semibold mb-3">Portal Access</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 small">
+            <li><a href="/login_form">Sign In</a></li>
+            <li><a href="/register_user_form">Register Account</a></li>
+            <li><a href="/admin/login">Super Admin Console</a></li>
+            <li><a href="/display">Land Registry</a></li>
+            <li><a href="/search_form">Search Fard</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-2">
+          <h6 class="text-white fw-semibold mb-3">Operations</h6>
+          <ul class="list-unstyled d-flex flex-column gap-2 small">
+            <li><a href="/insert_form">Register Land</a></li>
+            <li><a href="/update_owner_form">Transfer Owner</a></li>
+            <li><a href="/asset_history_form">Asset History</a></li>
+            <li><a href="/patwari">Patwari Console</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-4 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
+        <span>&copy; 2026 TerraLedger LRMS. All Rights Reserved.</span>
+        <span>Powered by Hyperledger Fabric &amp; Express</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="js/validation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.lucide) window.lucide.createIcons();
+      if (window.AOS) {
+        window.AOS.init({ duration: 650, once: true, offset: 60 });
       }
-   </script>
-   <!-- google map js -->
-   <script
-      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyA8eaHt9Dh5H57Zh0xVTqxVdBFCvFMqFjQ&callback=initMap"></script>
-   <!-- end google map js -->
-
+      if (window.Notyf) {
+        window.tlNotify = new window.Notyf({ duration: 3500, position: { x: 'right', y: 'top' } });
+      }
+      const nav = document.getElementById('landingNav');
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > 24) nav.classList.add('scrolled');
+        else nav.classList.remove('scrolled');
+      });
+    });
+  </script>
 </body>
-
 </html>

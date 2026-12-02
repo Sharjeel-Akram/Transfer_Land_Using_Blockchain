@@ -1,22 +1,93 @@
-<h1 class="title">
-    Search Asset
-</h1>
-<%if(errors.length > 0) {%>
-    <div class="alert alert-danger">
-        <%=errors%>
-    </div>
-<%}%>
-<div class="form-center">
-    <form action="/search_asset" method="POST" class="needs-validation col-6" style="padding-left: 70px; font-size: 20px; margin-bottom: 50px;" novalidate>
-        <div class="form-group">
-            <label>Asset ID</label>
-            <input type="text" class="form-control" name="id" required placeholder="Asset Id">
-            <div class="invalid-feedback">
-                Please enter asset id
+<div
+  data-page-title="Search &amp; Verify Land Fard"
+  data-page-subtitle="Query Hyperledger Fabric world state for any registered Land ID"
+  data-active-nav="/search_form">
+
+  <%- include('partials/alerts') %>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="tl-card">
+        <div class="tl-card-header">
+          <div>
+            <h5 class="fw-bold mb-0">World State Parcel Lookup</h5>
+            <span class="small text-secondary">Enter a registered Land ID to retrieve verified ownership and valuation details.</span>
+          </div>
+          <span class="tl-badge tl-badge-blue">ReadAsset Query</span>
+        </div>
+
+        <div class="tl-card-body">
+          <form action="/search_asset" method="POST" id="searchAssetForm" data-enterprise-form novalidate>
+            <div class="tl-validation-summary"></div>
+
+            <div class="mb-3 tl-field-group">
+              <label class="tl-form-label" for="searchLandId">Asset / Land ID <span class="tl-required">*</span></label>
+              <div class="tl-input-group">
+                <span class="tl-input-icon"><i data-lucide="search" style="width:17px;height:17px;"></i></span>
+                <input
+                  type="text"
+                  id="searchLandId"
+                  name="id"
+                  class="form-control tl-form-control tl-input-with-icon font-mono"
+                  placeholder="e.g. land1"
+                  data-normalize="trim"
+                  data-validate="required|landId"
+                />
+              </div>
+              <div class="tl-field-error" id="searchLandId-error"></div>
+              <div class="tl-field-hint">
+                Quick fill sample IDs:
+                <button type="button" class="btn btn-link btn-sm p-0 font-mono text-decoration-none ms-1 quick-fill-id" data-id="land1">land1</button> •
+                <button type="button" class="btn btn-link btn-sm p-0 font-mono text-decoration-none quick-fill-id" data-id="land2">land2</button> •
+                <button type="button" class="btn btn-link btn-sm p-0 font-mono text-decoration-none quick-fill-id" data-id="land3">land3</button>
+              </div>
             </div>
+
+            <button type="submit" class="btn btn-tl-primary w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2" data-loading-text="Querying Fabric Ledger...">
+              <i data-lucide="search" style="width:17px;height:17px;"></i>
+              <span>Verify Parcel Record</span>
+            </button>
+          </form>
         </div>
-        <div class="form-group">
-            <input type="submit" class="btn btn-primary col-md-12" value="Search Asset">
-        </div>
-    </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="tl-card p-4">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i data-lucide="file-check-2" style="width:18px;height:18px;color:#059669;"></i>
+          <span>What Gets Verified?</span>
+        </h6>
+        <ul class="list-unstyled d-flex flex-column gap-3 small text-secondary mb-0">
+          <li class="d-flex align-items-start gap-2">
+            <i data-lucide="check" style="width:16px;height:16px;color:#059669;flex-shrink:0;margin-top:2px;"></i>
+            <span>Current legal owner identity recorded in CouchDB world state.</span>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i data-lucide="check" style="width:16px;height:16px;color:#059669;flex-shrink:0;margin-top:2px;"></i>
+            <span>Revenue location (District, Tehsil, Mauza, Khatuni) &amp; area in Sq Ft.</span>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i data-lucide="check" style="width:16px;height:16px;color:#059669;flex-shrink:0;margin-top:2px;"></i>
+            <span>Assessed PKR valuation &amp; registration timestamp.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.quick-fill-id').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const input = document.getElementById('searchLandId');
+        if (input) {
+          input.value = btn.dataset.id;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
+        }
+      });
+    });
+  });
+</script>

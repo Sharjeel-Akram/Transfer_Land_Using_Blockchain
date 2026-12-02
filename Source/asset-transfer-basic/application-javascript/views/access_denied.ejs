@@ -1,0 +1,8 @@
+<div data-page-title="Access Denied" data-page-subtitle="This area is not available for your account">
+  <div class="tl-card mx-auto p-4 p-md-5 text-center" style="max-width:640px;">
+    <span class="tl-badge tl-badge-slate mb-3">403 — Access Denied</span>
+    <h2 class="fw-bold mb-2">You do not have permission to open this page</h2>
+    <p class="text-secondary mb-4"><%= typeof errors === 'string' ? errors : 'Your account does not have permission to perform this action.' %></p>
+    <a class="btn btn-tl-primary" href="<%= typeof backUrl !== 'undefined' ? backUrl : '/user/dashboard' %>"><%= typeof backLabel !== 'undefined' ? backLabel : 'Return to your dashboard' %></a>
+  </div>
+</div>

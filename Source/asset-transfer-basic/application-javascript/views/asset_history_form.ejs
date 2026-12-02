@@ -1,22 +1,81 @@
-<h1 class="title">
-    Asset History
-</h1>
-<%if(errors.length > 0) {%>
-    <div class="alert alert-danger">
-        <%=errors%>
-    </div>
-<%}%>
-<div class="form-center">
-    <form action="/history" method="POST" class="needs-validation col-6" style="padding-left: 70px; font-size: 20px; margin-bottom: 50px;" novalidate>
-        <div class="form-group">
-            <label>Asset ID</label>
-            <input type="text" class="form-control" name="id" required placeholder="Asset Id">
-            <div class="invalid-feedback">
-                Please enter asset id
+<div
+  data-page-title="Asset Provenance History"
+  data-page-subtitle="Trace immutable chain-of-custody transactions for any land parcel"
+  data-active-nav="/asset_history_form">
+
+  <%- include('partials/alerts') %>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="tl-card">
+        <div class="tl-card-header">
+          <div>
+            <h5 class="fw-bold mb-0">Ledger Audit Lookup</h5>
+            <span class="small text-secondary">Queries <code class="font-mono">GetAssetHistory</code> across all committed Fabric blocks.</span>
+          </div>
+          <span class="tl-badge tl-badge-slate">Immutable Log</span>
+        </div>
+
+        <div class="tl-card-body">
+          <form action="/history" method="POST" id="assetHistoryForm" data-enterprise-form novalidate>
+            <div class="tl-validation-summary"></div>
+
+            <div class="mb-3 tl-field-group">
+              <label class="tl-form-label" for="historyLandId">Asset / Land ID <span class="tl-required">*</span></label>
+              <div class="tl-input-group">
+                <span class="tl-input-icon"><i data-lucide="history" style="width:17px;height:17px;"></i></span>
+                <input
+                  type="text"
+                  id="historyLandId"
+                  name="id"
+                  class="form-control tl-form-control tl-input-with-icon font-mono"
+                  placeholder="e.g. land1"
+                  data-normalize="trim"
+                  data-validate="required|landId"
+                />
+              </div>
+              <div class="tl-field-error" id="historyLandId-error"></div>
+              <div class="tl-field-hint">
+                Sample IDs:
+                <button type="button" class="btn btn-link btn-sm p-0 font-mono text-decoration-none ms-1 quick-history-id" data-id="land1">land1</button> •
+                <button type="button" class="btn btn-link btn-sm p-0 font-mono text-decoration-none quick-history-id" data-id="land2">land2</button>
+              </div>
             </div>
+
+            <button type="submit" class="btn btn-tl-primary w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2" data-loading-text="Fetching Provenance Chain...">
+              <i data-lucide="git-branch" style="width:17px;height:17px;"></i>
+              <span>Fetch Audit Timeline</span>
+            </button>
+          </form>
         </div>
-        <div class="form-group">
-            <input type="submit" class="btn btn-primary col-md-12" value="Fetch">
-        </div>
-    </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="tl-card p-4">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i data-lucide="shield" style="width:18px;height:18px;color:#2563eb;"></i>
+          <span>Why Provenance Matters</span>
+        </h6>
+        <p class="small text-secondary mb-0 lh-lg">
+          Unlike traditional databases where updates overwrite prior state, Hyperledger Fabric preserves every historical state transition—showing original creation, valuation updates, and every prior legal owner.
+        </p>
+      </div>
+    </div>
+  </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.quick-history-id').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const input = document.getElementById('historyLandId');
+        if (input) {
+          input.value = btn.dataset.id;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
+        }
+      });
+    });
+  });
+</script>

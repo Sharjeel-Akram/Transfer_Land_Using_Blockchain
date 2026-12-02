@@ -1,35 +1,130 @@
-<h1 class="title">
-    New Owner Info
-</h1>
-<%if(errors.length > 0) {%>
-    <div class="alert alert-danger">
-        <%=errors%>
-    </div>
-<%}%>
-<%if(success.length > 0) {%>
-    <div class="alert alert-success">
-        <%=success%>
-    </div>
-<%}%>
-<%# To check server-side validations, remove needs-validation class temporarily%>
-<div class="form-center">
-    <form action="/update_owner" method="POST" class="needs-validation col-6" style="margin-bottom: 10px; padding-left: 70px; font-size: 20px;" novalidate>
-        <div class="form-group">
-            <label>Asset ID</label>
-            <input type="text" class="form-control" name="id" required placeholder="Asset Id">
-            <div class="invalid-feedback">
-                Please enter asset id
+<% const registrarTransfer = typeof isPatwari !== 'undefined' && isPatwari; %>
+
+<div
+  data-page-title="Transfer Land Ownership"
+  data-page-subtitle="Request a verified ownership transfer through Super Admin review"
+  data-active-nav="/update_owner_form">
+
+  <%- include('partials/alerts') %>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="tl-card">
+        <div class="tl-card-header">
+          <div>
+            <h5 class="fw-bold mb-0">Ownership Transfer Request</h5>
+            <span class="small text-secondary"><%= registrarTransfer ? 'Patwari submits a transfer request on behalf of the registered owner.' : 'Creators may request a transfer only for parcels they own.' %></span>
+          </div>
+          <span class="tl-badge tl-badge-blue">Super Admin Review</span>
+        </div>
+
+        <div class="tl-card-body">
+          <form
+            action="/update_owner"
+            method="POST"
+            id="transferOwnerForm"
+            data-enterprise-form
+            data-confirm-title="Submit Ownership Transfer?"
+            data-confirm-text="The transfer will be queued for Super Admin verification before the blockchain owner is changed."
+            data-confirm-icon="warning"
+            data-confirm-button="Submit Request"
+            novalidate>
+
+            <div class="tl-validation-summary"></div>
+
+            <div class="mb-3 tl-field-group">
+              <label class="tl-form-label" for="transferLandId">Asset / Land ID <span class="tl-required">*</span></label>
+              <div class="tl-input-group">
+                <span class="tl-input-icon"><i data-lucide="hash" style="width:17px;height:17px;"></i></span>
+                <input
+                  type="text"
+                  id="transferLandId"
+                  name="id"
+                  class="form-control tl-form-control tl-input-with-icon font-mono"
+                  placeholder="e.g. land1"
+                  data-normalize="trim"
+                  data-validate="required|landId"
+                />
+              </div>
+              <div class="tl-field-error" id="transferLandId-error"></div>
             </div>
-        </div>
-        <div class="form-group">
-            <label>New Owner Name</label>
-            <input type="text" class="form-control" name="newowner" required placeholder="New Owner Name">
-            <div class="invalid-feedback">
-                Please enter new owner name
+
+            <div class="mb-3 tl-field-group">
+              <label class="tl-form-label" for="newOwnerInput">New Owner Wallet Identity <span class="tl-required">*</span></label>
+              <div class="tl-input-group">
+                <span class="tl-input-icon"><i data-lucide="user-check" style="width:17px;height:17px;"></i></span>
+                <input
+                  type="text"
+                  id="newOwnerInput"
+                  name="newowner"
+                  class="form-control tl-form-control tl-input-with-icon"
+                  placeholder="Exact enrolled username (e.g. Zubair)"
+                  data-validate="required|username"
+                />
+              </div>
+              <div class="tl-field-error" id="newOwnerInput-error"></div>
+              <div class="tl-field-hint">The recipient must be an active Creator account with an X.509 identity in the Fabric wallet.</div>
             </div>
+
+            <div class="mb-4 tl-field-group">
+              <div class="p-3 rounded-3 border bg-light">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="confirmTransferCheck"
+                    data-validate="required"
+                    data-msg-required="You must confirm this immutable ledger transfer."
+                  />
+                  <label class="form-check-label small fw-medium text-dark" for="confirmTransferCheck">
+                    <%= registrarTransfer ? 'I confirm this transfer request is authorized by the registered owner and understand it requires Super Admin approval.' : 'I confirm that I am the registered owner and understand this request requires Super Admin approval.' %>
+                  </label>
+                </div>
+                <div class="tl-field-error" id="confirmTransferCheck-error"></div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-tl-primary w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2" data-loading-text="Executing TransferAsset...">
+              <i data-lucide="arrow-left-right" style="width:17px;height:17px;"></i>
+              <span>Submit for Super Admin Approval</span>
+            </button>
+          </form>
         </div>
-        <div class="form-group">
-            <input type="submit" class="btn btn-primary col-md-12" value="Update Owner">
-        </div>
-    </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="tl-card p-4">
+        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+          <i data-lucide="shield-alert" style="width:18px;height:18px;color:#d97706;"></i>
+          <span>Smart Contract Pre-flight Checks</span>
+        </h6>
+        <ul class="list-unstyled d-flex flex-column gap-3 small text-secondary mb-0">
+          <li class="d-flex align-items-start gap-2">
+            <i data-lucide="check-circle-2" style="width:16px;height:16px;color:#059669;flex-shrink:0;margin-top:2px;"></i>
+            <span>Verifies the recipient is an active Creator and has a Fabric wallet identity.</span>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i data-lucide="check-circle-2" style="width:16px;height:16px;color:#059669;flex-shrink:0;margin-top:2px;"></i>
+            <span>Checks the database owner against the current blockchain owner before queuing the transfer.</span>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i data-lucide="check-circle-2" style="width:16px;height:16px;color:#059669;flex-shrink:0;margin-top:2px;"></i>
+            <span>Super Admin must approve the queued request before <code class="font-mono">TransferAsset</code> executes.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const params = new URLSearchParams(window.location.search);
+    const idParam = params.get('id');
+    const idInput = document.getElementById('transferLandId');
+    if (idParam && idInput && !idInput.value) {
+      idInput.value = idParam;
+    }
+  });
+</script>

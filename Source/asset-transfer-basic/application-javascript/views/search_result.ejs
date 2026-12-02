@@ -1,13 +1,113 @@
-    <h1 class="title">
-        Search Result
-    </h1>
-    <div style="width: 400px; margin: 0px auto; font-size: 20px;">
-        <%for(var i=0; i < label.length; i++){%>
-            <div style="clear: both; float: left; color: rgb(1, 28, 168); width: 100px;"><%=label[i]%></div>
-            <%if(i < 7){%>
-                <div style="float: left; width: 200px; margin-left: 100px;"><%=values[i]%></div>
-            <%} else {%>
-                <a href="https://ipfs.infura.io/ipfs/<%=values[i]%>" style="color: rgb(12, 5, 92); float: left; width: 200px; margin-left: 100px;" target="_blank">View</a>
-            <%}%>
-        <%}%>
+<%
+  const rawLabels = typeof label !== 'undefined' && Array.isArray(label) ? label : [];
+  const rawValues = typeof values !== 'undefined' && Array.isArray(values) ? values : [];
+  const fields = {};
+  for (let i = 0; i < rawLabels.length; i++) {
+    fields[String(rawLabels[i]).trim()] = rawValues[i] !== undefined ? String(rawValues[i]).trim() : '—';
+  }
+  const landId = fields.LandID || rawValues[1] || '—';
+  const photos = Array.isArray(landFiles) ? landFiles.filter((file) => file.file_kind === 'land_photo') : [];
+  const deed = Array.isArray(landFiles) ? landFiles.find((file) => file.file_kind === 'land_deed') : null;
+%>
+
+<div data-page-title="Parcel Details" data-page-subtitle="Verified property information and provenance" data-active-nav="/search_form">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+    <a href="/search_form" class="btn btn-sm btn-outline-secondary rounded-3 d-inline-flex align-items-center gap-2">
+      <i data-lucide="arrow-left" style="width:15px;height:15px;"></i><span>New search</span>
+    </a>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="/workflow/land/<%= encodeURIComponent(landId) %>" class="btn btn-sm btn-outline-primary rounded-3 d-inline-flex align-items-center gap-2">
+        <i data-lucide="history" style="width:15px;height:15px;"></i><span>Full transfer history</span>
+      </a>
+      <button type="button" onclick="window.print()" class="btn btn-sm btn-tl-primary rounded-3 d-inline-flex align-items-center gap-2">
+        <i data-lucide="printer" style="width:15px;height:15px;"></i><span>Print summary</span>
+      </button>
     </div>
+  </div>
+
+  <div class="alert alert-warning d-flex align-items-start gap-2">
+    <i data-lucide="info" class="flex-shrink-0"></i>
+    <span>Demo registry record only. This page is not an official title certificate and does not establish legal ownership.</span>
+  </div>
+
+  <div class="tl-card mb-4">
+    <div class="tl-card-header flex-wrap gap-3">
+      <div>
+        <span class="tl-badge tl-badge-emerald mb-2"><i data-lucide="shield-check" style="width:14px;height:14px;"></i> Published registry parcel</span>
+        <h1 class="h3 fw-bold mb-1 font-mono"><%= landId %></h1>
+        <div class="small text-secondary"><%= fields.Address || 'Location unavailable' %></div>
+      </div>
+      <div class="text-sm-end">
+        <div class="small text-secondary">Assessed value</div>
+        <div class="fs-3 fw-bold text-success font-display">PKR <%= Number(fields.LandPrice || 0).toLocaleString('en-US') %></div>
+      </div>
+    </div>
+    <div class="tl-card-body">
+      <div class="row g-3">
+        <div class="col-md-6 col-xl-3"><div class="tl-kpi-card h-100"><div class="tl-kpi-label">Registered owner</div><div class="fw-semibold mt-1"><%= fields.Owner || '—' %></div></div></div>
+        <div class="col-md-6 col-xl-3"><div class="tl-kpi-card h-100"><div class="tl-kpi-label">Land area</div><div class="fw-semibold mt-1"><%= Number(fields.LandSize || 0).toLocaleString('en-US') %> Sq Ft</div></div></div>
+        <div class="col-md-6 col-xl-3"><div class="tl-kpi-card h-100"><div class="tl-kpi-label">Registered on</div><div class="fw-semibold mt-1"><%= fields.Date || '—' %></div></div></div>
+        <div class="col-md-6 col-xl-3"><div class="tl-kpi-card h-100"><div class="tl-kpi-label">Ledger source</div><div class="fw-semibold mt-1">Hyperledger Fabric</div><div class="small text-secondary">mychannel · basic</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <% if (landDetails) { %>
+    <div class="row g-4 mb-4">
+      <div class="col-lg-7">
+        <div class="tl-card h-100">
+          <div class="tl-card-header"><div><h2 class="h5 fw-bold mb-0">Property information</h2><span class="small text-secondary">Location and parcel description</span></div></div>
+          <div class="tl-card-body">
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6"><div class="small text-secondary">District</div><div class="fw-semibold"><%= landDetails.district || '—' %></div></div>
+              <div class="col-sm-6"><div class="small text-secondary">Tehsil</div><div class="fw-semibold"><%= landDetails.tehsil || '—' %></div></div>
+              <div class="col-sm-6"><div class="small text-secondary">Mauza</div><div class="fw-semibold"><%= landDetails.mauza || '—' %></div></div>
+              <div class="col-sm-6"><div class="small text-secondary">Khatuni</div><div class="fw-semibold font-mono"><%= landDetails.khatuni || '—' %></div></div>
+            </div>
+            <div class="p-3 bg-light rounded-3 border">
+              <div class="small text-uppercase text-secondary fw-semibold mb-1">Description</div>
+              <div><%= landDetails.description || 'No description supplied.' %></div>
+            </div>
+            <% if (deed && currentUser && (String(currentUser.user_cnic) === String(landDetails.user_cnic) || isPatwari)) { %>
+              <a href="/workflow/files/<%= deed.file_id %>" class="btn btn-sm btn-outline-secondary mt-3 d-inline-flex align-items-center gap-2">
+                <i data-lucide="file-text" style="width:15px;height:15px;"></i><span>Open supporting deed PDF</span>
+              </a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="tl-card h-100">
+          <div class="tl-card-header"><div><h2 class="h5 fw-bold mb-0">Land photos</h2><span class="small text-secondary">Submitted property evidence</span></div><span class="tl-badge tl-badge-slate"><%= photos.length %></span></div>
+          <div class="tl-card-body">
+            <% if (photos.length) { %>
+              <div class="row g-2">
+                <% photos.forEach((file) => { %>
+                  <div class="col-6"><a href="/workflow/files/<%= file.file_id %>" target="_blank" rel="noopener noreferrer"><img src="/workflow/files/<%= file.file_id %>" alt="Parcel <%= landId %>" class="img-fluid rounded-3 border w-100" style="height:150px;object-fit:cover;" loading="lazy" /></a></div>
+                <% }); %>
+              </div>
+            <% } else { %>
+              <div class="text-secondary">No photos are attached to this parcel.</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="tl-card">
+    <div class="tl-card-header"><div><h2 class="h5 fw-bold mb-0">Ledger record</h2><span class="small text-secondary">The current Fabric world-state representation</span></div></div>
+    <div class="tl-card-body">
+      <div class="row g-3">
+        <% for (let i = 0; i < Math.min(rawLabels.length, 7); i++) { %>
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 bg-light border h-100">
+              <div class="small text-uppercase fw-semibold text-secondary mb-1"><%= rawLabels[i] %></div>
+              <div class="fw-semibold text-break"><%= rawValues[i] !== undefined ? rawValues[i] : '—' %></div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

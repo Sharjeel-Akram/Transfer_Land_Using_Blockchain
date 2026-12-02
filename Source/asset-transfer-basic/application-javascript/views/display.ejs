@@ -1,129 +1,426 @@
-<!DOCTYPE html>
-<html lang="en">
+<%
+  const rawValues = typeof values !== 'undefined' && Array.isArray(values) ? values : [];
+  const recentTransfers = Array.isArray(completedTransfers) ? completedTransfers : [];
+  const assets = [];
+  for (let i = 0; i + 6 < rawValues.length; i += 7) {
+    assets.push({
+      address: String(rawValues[i] || '').trim(),
+      id: String(rawValues[i + 1] || '').trim(),
+      size: String(rawValues[i + 2] || '').trim(),
+      owner: String(rawValues[i + 3] || '').trim(),
+      price: String(rawValues[i + 4] || '').trim(),
+      date: String(rawValues[i + 5] || '').trim(),
+      docType: String(rawValues[i + 6] || '').trim()
+    });
+  }
 
-<head>
-    <title>Land Record</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+  let totalValuation = 0;
+  let totalArea = 0;
+  const ownerSet = new Set();
+  assets.forEach((a) => {
+    const p = parseFloat(a.price.replace(/[^\d.]/g, '')) || 0;
+    const s = parseFloat(a.size.replace(/[^\d.]/g, '')) || 0;
+    totalValuation += p;
+    totalArea += s;
+    if (a.owner) ownerSet.add(a.owner);
+  });
 
-    <style>
-        .requestBtn {
-            background-color: #4CAF50;
-            color: white;
-            padding: 8px 16px;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
-            text-align: center;
-        }
+  const fmtNum = (n) => Number(n || 0).toLocaleString('en-US');
+%>
 
-        .requestBtn:hover {
-            background-color: #45a049;
-        }
-    </style>
+<div
+  data-page-title="All Land Parcels"
+  data-page-subtitle="Live Hyperledger Fabric World State Registry"
+  data-active-nav="/display">
 
-</head>
+  <%- include('partials/alerts') %>
 
+  <!-- Executive KPI Summary -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="tl-kpi-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="tl-kpi-label mb-1">Registered Parcels</div>
+          <div class="tl-kpi-value"><%= fmtNum(assets.length) %></div>
+          <div class="small text-secondary mt-1">Active on <span class="font-mono">mychannel</span></div>
+        </div>
+        <span class="tl-kpi-icon" style="background:#ecfdf5;color:#059669;">
+          <i data-lucide="map" style="width:22px;height:22px;"></i>
+        </span>
+      </div>
+    </div>
 
-<body>
-    <h1 style="color: blue; font-weight: bold;" class="title">
-        All Land Info
-    </h1>
+    <div class="col-sm-6 col-xl-3">
+      <div class="tl-kpi-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="tl-kpi-label mb-1">Total Valuation</div>
+          <div class="tl-kpi-value">PKR <%= fmtNum(totalValuation) %></div>
+          <div class="small text-secondary mt-1">Cumulative assessed value</div>
+        </div>
+        <span class="tl-kpi-icon" style="background:#eff6ff;color:#2563eb;">
+          <i data-lucide="banknote" style="width:22px;height:22px;"></i>
+        </span>
+      </div>
+    </div>
 
-    <%# Tabular Display%>
-        <center>
-            <div style=" width: 100%;">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>LandID</th>
-                            <th>Owner</th>
-                            <th>Address</th>
-                            <th>LandSize</th>
-                            <th>Price</th>
-                            <th>Date</th>
-                            <th>Request</th>
-                            <!-- <th>Documents</th> -->
-                        </tr>
-                    </thead>
+    <div class="col-sm-6 col-xl-3">
+      <div class="tl-kpi-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="tl-kpi-label mb-1">Total Land Area</div>
+          <div class="tl-kpi-value"><%= fmtNum(totalArea) %> <span class="fs-6 fw-medium text-secondary">Sq Ft</span></div>
+          <div class="small text-secondary mt-1">Verified ledger measurements</div>
+        </div>
+        <span class="tl-kpi-icon" style="background:#fffbeb;color:#d97706;">
+          <i data-lucide="maximize-2" style="width:22px;height:22px;"></i>
+        </span>
+      </div>
+    </div>
 
-                    <tbody>
+    <div class="col-sm-6 col-xl-3">
+      <div class="tl-kpi-card d-flex align-items-center justify-content-between">
+        <div>
+          <div class="tl-kpi-label mb-1">Unique Owners</div>
+          <div class="tl-kpi-value"><%= fmtNum(ownerSet.size) %></div>
+          <div class="small text-secondary mt-1">Enrolled Org1MSP identities</div>
+        </div>
+        <span class="tl-kpi-icon" style="background:#f5f3ff;color:#7c3aed;">
+          <i data-lucide="users" style="width:22px;height:22px;"></i>
+        </span>
+      </div>
+    </div>
+  </div>
 
-                        <%k=0%>
-                            <%for(var i=0; i < (values.length/7); i++){%>
-                                <tr>
-                                    <td>
-                                        <%=values[1 + k]%>
-                                    </td>
-                                    <td>
-                                        <%=values[3 + k]%>
-                                    </td>
-                                    <td>
-                                        <%=values[0 + k]%>
-                                    </td>
-                                    <td>
-                                        <%=values[2 + k]%> Sqft
-                                    </td>
-                                    <td>
-                                        <%=values[4 + k]%> RS
-                                    </td>
-                                    <td>
-                                        <%=values[5 + k]%>
-                                    </td>
-                                    <td>
-                                        <button class="requestBtn">Request To Buy</button>
-                                        <!-- <%=values[6 + k]%> -->
-                                    </td>
-                                    <!-- <td>
-                            <%=values[7 + k]%>
-                        </td> -->
-                                </tr>
-                                <%k=k+7%>
-                                    <%}%>
-                    </tbody>
-
-                </table>
+  <% if (assets.length > 0) { %>
+    <!-- Ledger Analytics Row -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8">
+        <div class="tl-card h-100">
+          <div class="tl-card-header">
+            <div>
+              <h5 class="fw-bold mb-0">Parcel Valuation Overview</h5>
+              <span class="small text-secondary">Assessed land prices across registered assets (PKR)</span>
             </div>
-        </center>
-        <br><br>
+            <span class="tl-badge tl-badge-blue">Live Ledger Telemetry</span>
+          </div>
+          <div class="tl-card-body">
+            <div style="height:240px;position:relative;">
+              <canvas id="valuationChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
 
+      <div class="col-lg-4">
+        <div class="tl-card h-100">
+          <div class="tl-card-header">
+            <div>
+              <h5 class="fw-bold mb-0">Ownership Distribution</h5>
+              <span class="small text-secondary">Parcels held per owner</span>
+            </div>
+          </div>
+          <div class="tl-card-body d-flex align-items-center justify-content-center">
+            <div style="height:240px;width:100%;position:relative;">
+              <canvas id="ownerChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% } %>
 
-        <script>
-            $(document).ready(function () {
-                // Handle button click event
-                $('.requestBtn').click(function () {
-                    var id = $(this).closest('tr').find('td:eq(0)').text().trim(); // Remove spaces from the ID value
-                    console.log(id);
-                    var button = $(this); // Store a reference to the button element
+  <!-- Main Land Registry DataTable -->
+  <div class="tl-card">
+    <div class="tl-card-header">
+      <div>
+        <h5 class="fw-bold mb-0">Verified Land Ledger</h5>
+        <span class="small text-secondary">Browse all parcels on the blockchain and submit purchase requests to property owners.</span>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/requested_lands" class="btn btn-sm btn-outline-secondary rounded-3 fw-medium d-inline-flex align-items-center gap-1">
+          <i data-lucide="send" style="width:14px;height:14px;"></i>
+          <span>My Requests</span>
+        </a>
+        <a href="/insert_form" class="btn btn-sm btn-tl-primary d-inline-flex align-items-center gap-1">
+          <i data-lucide="plus" style="width:14px;height:14px;"></i>
+          <span>Register Parcel</span>
+        </a>
+      </div>
+    </div>
 
-                    // Make AJAX request to post the ID value to the Node.js Express function
-                    $.ajax({
-                        url: '/land_request',
-                        method: 'POST',
-                        data: { id: id },
-                        success: function (response) {
-                            console.log('ID value submitted successfully');
-                            window.location.href = '/requested_lands';
-                            
-                            // Check the response from the server
-                            if (response.success) {
-                                $('.requestBtn').text('Requested'); // Change button text using the stored reference
-                                $('.requestBtn').attr('disabled', true); // Disable the button to prevent further clicks
-                                 // Reload the current page
-                            } else {
-                                console.log('An error occurred: ', response.error);
-                            }
-                        },
-                        error: function (xhr, status, error) {
-                            console.log('An error occurred: ', error);
-                        }
-                    });
-                });
+    <div class="tl-card-body tl-table-wrap">
+      <% if (assets.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle tl-datatable" id="landAssetsTable">
+            <thead>
+              <tr>
+                <th>Land ID</th>
+                <th>Owner</th>
+                <th>Location / Address</th>
+                <th>Area (Sq Ft)</th>
+                <th>Price (PKR)</th>
+                <th>Registered On</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% assets.forEach(function (asset) {
+                const initials = (asset.owner || 'NA').slice(0, 2).toUpperCase();
+                const numericPrice = parseFloat(asset.price.replace(/[^\d.]/g, ''));
+                const numericSize = parseFloat(asset.size.replace(/[^\d.]/g, ''));
+              %>
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="tl-badge tl-badge-slate font-mono fw-semibold"><%= asset.id %></span>
+                      <button type="button" class="btn btn-link btn-sm p-0 text-secondary" data-copy="<%= asset.id %>" title="Copy Land ID" aria-label="Copy Land ID">
+                        <i data-lucide="copy" style="width:14px;height:14px;"></i>
+                      </button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="tl-avatar-initials"><%= initials %></span>
+                      <span class="fw-semibold"><%= asset.owner %></span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-1 text-secondary">
+                      <i data-lucide="map-pin" style="width:14px;height:14px;color:#059669;flex-shrink:0;"></i>
+                      <span><%= asset.address %></span>
+                    </div>
+                  </td>
+                  <td class="font-mono">
+                    <%= !isNaN(numericSize) ? numericSize.toLocaleString('en-US') : asset.size %> Sq Ft
+                  </td>
+                  <td class="fw-semibold text-dark font-mono">
+                    Rs. <%= !isNaN(numericPrice) ? numericPrice.toLocaleString('en-US') : asset.price %>
+                  </td>
+                  <td class="font-mono small text-secondary"><%= asset.date %></td>
+                  <td class="text-end">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="/workflow/land/<%= encodeURIComponent(asset.id) %>" class="btn btn-sm btn-light border rounded-3" title="View parcel details and transfer history" aria-label="View parcel details and transfer history">
+                        <i data-lucide="eye" style="width:14px;height:14px;"></i>
+                      </a>
+                      <form action="/history" method="POST" class="d-inline">
+                        <input type="hidden" name="id" value="<%= asset.id %>" />
+                        <button type="submit" class="btn btn-sm btn-light border rounded-3" title="View Ledger History">
+                          <i data-lucide="history" style="width:14px;height:14px;"></i>
+                        </button>
+                      </form>
+                      <% if (isCreator) { %>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-tl-primary requestBtn d-inline-flex align-items-center gap-1"
+                        data-land-id="<%= asset.id %>"
+                        data-owner="<%= asset.owner %>"
+                        data-address="<%= asset.address %>"
+                        data-price="<%= asset.price %>">
+                        <i data-lucide="shopping-bag" style="width:14px;height:14px;"></i>
+                        <span>Request to Buy</span>
+                      </button>
+                      <% } %>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="text-center py-5">
+          <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle" style="width:64px;height:64px;background:#f1f5f9;color:#64748b;">
+            <i data-lucide="database" style="width:28px;height:28px;"></i>
+          </div>
+          <h5 class="fw-bold">No Land Parcels Found on Ledger</h5>
+          <p class="text-secondary small mb-3">Register your first land record to initialize entries on the blockchain.</p>
+          <a href="/insert_form" class="btn btn-tl-primary">Register Land Asset</a>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="tl-card mt-4">
+      <div class="tl-card-header">
+        <div>
+          <h5 class="fw-bold mb-0">Recent Completed Purchases</h5>
+          <span class="small text-secondary">Public activity for completed demo-ledger transfers. Only registered usernames are shown.</span>
+        </div>
+        <span class="tl-badge tl-badge-emerald"><%= recentTransfers.length %> recent</span>
+      </div>
+      <div class="tl-card-body">
+        <% if (recentTransfers.length) { %>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr><th>Buyer</th><th>Property acquired</th><th>Previous owner</th><th>Completed</th><th></th></tr></thead>
+              <tbody>
+                <% recentTransfers.forEach((transfer) => { %>
+                  <tr>
+                    <td class="fw-semibold"><%= transfer.buyer_username || 'Registered buyer' %></td>
+                    <td>
+                      <a href="/workflow/land/<%= encodeURIComponent(transfer.land_id) %>" class="font-mono fw-semibold"><%= transfer.land_id %></a>
+                      <div class="small text-secondary"><%= [transfer.khatuni, transfer.mauza, transfer.tehsil, transfer.district].filter(Boolean).join(', ') %></div>
+                    </td>
+                    <td><%= transfer.seller_username || 'Previous owner' %></td>
+                    <td class="small text-secondary"><%= new Date(transfer.updated_at).toLocaleString() %></td>
+                    <td class="text-end small text-secondary font-mono">#<%= transfer.case_id %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="text-center py-4 text-secondary">No completed purchases have been recorded yet.</div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="tl-assets-json"><%- JSON.stringify(assets) %></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // 1. Render Charts
+    const dataEl = document.getElementById('tl-assets-json');
+    if (dataEl && window.Chart) {
+      try {
+        const assets = JSON.parse(dataEl.textContent || '[]');
+        if (assets.length > 0) {
+          const valCanvas = document.getElementById('valuationChart');
+          if (valCanvas) {
+            const topAssets = assets.slice(0, 10);
+            new Chart(valCanvas, {
+              type: 'bar',
+              data: {
+                labels: topAssets.map((a) => a.id),
+                datasets: [{
+                  label: 'Assessed Price (PKR)',
+                  data: topAssets.map((a) => parseFloat(String(a.price).replace(/[^\d.]/g, '')) || 0),
+                  backgroundColor: 'rgba(5, 150, 105, 0.85)',
+                  borderRadius: 8,
+                  maxBarThickness: 42
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    grid: { color: '#f1f5f9' },
+                    ticks: {
+                      callback: function (val) {
+                        return 'Rs ' + Number(val).toLocaleString();
+                      }
+                    }
+                  },
+                  x: { grid: { display: false } }
+                }
+              }
             });
+          }
 
-        </script>
+          const ownerCanvas = document.getElementById('ownerChart');
+          if (ownerCanvas) {
+            const counts = {};
+            assets.forEach((a) => {
+              const key = a.owner || 'Unknown';
+              counts[key] = (counts[key] || 0) + 1;
+            });
+            const palette = ['#059669', '#2563eb', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#0f172a'];
+            new Chart(ownerCanvas, {
+              type: 'doughnut',
+              data: {
+                labels: Object.keys(counts),
+                datasets: [{
+                  data: Object.values(counts),
+                  backgroundColor: Object.keys(counts).map((_, idx) => palette[idx % palette.length]),
+                  borderWidth: 2,
+                  borderColor: '#ffffff'
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                  legend: {
+                    position: 'bottom',
+                    labels: { boxWidth: 12, padding: 14, font: { size: 11 } }
+                  }
+                }
+              }
+            });
+          }
+        }
+      } catch (e) {
+        console.error('Chart initialization skipped:', e);
+      }
+    }
 
-</body>
+    // 2. Request to Buy handler (delegated for DataTables pagination compatibility)
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.requestBtn');
+      if (!btn) return;
 
-</html>
+      const id = btn.dataset.landId;
+      const owner = btn.dataset.owner;
+      const address = btn.dataset.address;
+      const price = btn.dataset.price;
+
+      const sendRequest = function () {
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Sending...';
+
+        window.jQuery.ajax({
+          url: '/land_request',
+          method: 'POST',
+          data: { id: id },
+          success: function (response) {
+            if (window.tlNotify) window.tlNotify.success(response.message || 'Request sent to Super Admin for review.');
+            btn.classList.remove('btn-tl-primary');
+            btn.classList.add('btn-secondary');
+            btn.innerHTML = 'Requested';
+            setTimeout(function () {
+              window.location.href = '/requested_lands';
+            }, 650);
+          },
+          error: function (xhr, status, error) {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+            if (window.Swal) {
+              Swal.fire({
+                icon: 'error',
+                title: 'Request Failed',
+                text: (xhr.responseJSON && xhr.responseJSON.message) || ('Could not submit purchase request: ' + (error || 'Server error'))
+              });
+            }
+          }
+        });
+      };
+
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Submit Purchase Request?',
+          html:
+            '<div class="text-start small bg-light p-3 rounded-3 border mt-2">' +
+            '<div><strong>Land ID:</strong> <code>' + id + '</code></div>' +
+            '<div><strong>Current Owner:</strong> ' + owner + '</div>' +
+            '<div><strong>Address:</strong> ' + address + '</div>' +
+            '<div><strong>Price:</strong> Rs. ' + price + '</div>' +
+            '</div>',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#059669',
+          cancelButtonColor: '#64748b',
+          confirmButtonText: 'Send Purchase Request'
+        }).then(function (result) {
+          if (result.isConfirmed) sendRequest();
+        });
+      } else {
+        sendRequest();
+      }
+    });
+  });
+</script>

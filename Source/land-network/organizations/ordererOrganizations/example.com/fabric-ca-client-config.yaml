@@ -117,7 +117,7 @@ csr:
       O: Hyperledger
       OU: Fabric
   hosts:
-    - Jawad
+    - DESKTOP-SR02I9C
 
 #############################################################################
 #  Registration section used to register a new identity with fabric-ca server

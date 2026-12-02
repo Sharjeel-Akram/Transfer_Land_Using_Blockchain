@@ -1,0 +1,222 @@
+<%
+  const account = typeof user !== 'undefined' && user ? user : {};
+  const lands = Array.isArray(myLands) ? myLands : [];
+  const changeRequests = Array.isArray(landChangeRequests) ? landChangeRequests : [];
+  const sent = Array.isArray(sentRequests) ? sentRequests : [];
+  const received = Array.isArray(receivedRequests) ? receivedRequests : [];
+  const creator = String(account.role || '').toLowerCase() === 'creator';
+  const verifiedLands = lands.filter((land) => Number(land.verification_status) === 1).length;
+  const pendingLands = lands.filter((land) => [0, 3, 4].includes(Number(land.verification_status))).length;
+  const addressOf = (land) => [land.khatuni, land.mauza, land.tehsil, land.district, 'Punjab'].filter(Boolean).join(', ');
+  const landStatus = (status) => ({
+    0: 'Pending Admin review',
+    1: 'Published',
+    2: 'Rejected',
+    3: 'Pending Patwari review',
+    4: 'Pending final Admin approval',
+    5: 'Decommissioned'
+  })[Number(status)] || 'Unknown';
+  const requestStatus = (status) => ({
+    admin_review: 'Pending Super Admin review',
+    seller_review: 'Waiting for seller decision',
+    seller_sign: 'Waiting for seller signature',
+    buyer_sign: 'Waiting for your signature — Inteqal pending',
+    patwari_sign: 'Waiting for Patwari — Inteqal pending',
+    completed: 'Inteqal completed on demo ledger',
+    admin_rejected: 'Declined by Super Admin',
+    seller_rejected: 'Declined by seller'
+  })[status] || 'Unknown';
+%>
+
+<div data-page-title="Citizen Dashboard"
+     data-page-subtitle="Your land records, requests, and registry access"
+     data-active-nav="/user/dashboard">
+  <%- include('partials/alerts') %>
+
+  <div class="tl-card mb-4 overflow-hidden border-0" style="background:linear-gradient(135deg,#0f172a 0%,#064e3b 100%);color:#ffffff;">
+    <div class="p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div>
+        <span class="tl-badge tl-badge-emerald mb-2"><%= creator ? 'Creator Account' : 'Reader Account' %></span>
+        <h3 class="fw-bold mb-1">Welcome, <%= account.username || 'Citizen' %></h3>
+        <p class="small mb-0" style="color:#cbd5e1;">Manage your personal land activity and browse verified records.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/display" class="btn btn-outline-light rounded-3">Browse Land Registry</a>
+        <% if (creator) { %>
+          <a href="/insert_form" class="btn btn-tl-primary">Submit Land Record</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="tl-kpi-card">
+        <div class="tl-kpi-label mb-1">My Land Records</div>
+        <div class="tl-kpi-value"><%= lands.length %></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="tl-kpi-card">
+        <div class="tl-kpi-label mb-1">Verified Parcels</div>
+        <div class="tl-kpi-value"><%= verifiedLands %></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="tl-kpi-card">
+        <div class="tl-kpi-label mb-1">Pending Land Review</div>
+        <div class="tl-kpi-value"><%= pendingLands %></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="tl-kpi-card">
+        <div class="tl-kpi-label mb-1">Verified Registry Parcels</div>
+        <div class="tl-kpi-value"><%= Number(registryTotal || 0) %></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12">
+      <div class="tl-card">
+        <div class="tl-card-header">
+          <div>
+            <h5 class="fw-bold mb-0">My Land Records</h5>
+            <span class="small text-secondary">Only records associated with your account are listed here.</span>
+          </div>
+          <% if (creator) { %>
+            <a href="/insert_form" class="btn btn-sm btn-tl-primary">Submit Land Record</a>
+          <% } %>
+        </div>
+        <div class="tl-card-body tl-table-wrap">
+          <% if (lands.length > 0) { %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr><th>Land ID</th><th>Location</th><th>Area</th><th>Price</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                  <% lands.forEach((land) => { %>
+                    <tr>
+                      <td class="font-mono fw-semibold"><%= land.land_id %></td>
+                      <td><%= addressOf(land) %></td>
+                      <td><%= land.land_size %> Sq Ft</td>
+                      <td>Rs. <%= land.land_price %></td>
+                      <td><span class="tl-badge <%= Number(land.verification_status) === 1 ? 'tl-badge-emerald' : 'tl-badge-slate' %>"><%= landStatus(land.verification_status) %></span></td>
+                      <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-1">
+                          <a href="/workflow/land/<%= encodeURIComponent(land.land_id) %>" class="btn btn-sm btn-light border rounded-3" title="View parcel and transfer history" aria-label="View parcel and transfer history">
+                            <i data-lucide="eye" style="width:14px;height:14px;"></i>
+                          </a>
+                          <% if (creator && Number(land.verification_status) === 1) { %>
+                            <a href="/update_form?id=<%= encodeURIComponent(land.land_id) %>" class="btn btn-sm btn-light border rounded-3 text-primary" title="Request parcel update" aria-label="Request parcel update">
+                              <i data-lucide="file-pen-line" style="width:14px;height:14px;"></i>
+                            </a>
+                            <a href="/delete_form?id=<%= encodeURIComponent(land.land_id) %>" class="btn btn-sm btn-light border rounded-3 text-danger" title="Request parcel decommission" aria-label="Request parcel decommission">
+                              <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                            </a>
+                          <% } %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <div class="text-center py-4 text-secondary">No land records are linked to your account yet.</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <% if (creator) { %>
+      <div class="col-12">
+        <div class="tl-card">
+          <div class="tl-card-header">
+            <div>
+              <h5 class="fw-bold mb-0">My Land Change Requests</h5>
+              <span class="small text-secondary">Update and decommission requests are reviewed by the Patwari; your record stays unchanged until approval.</span>
+            </div>
+          </div>
+          <div class="tl-card-body">
+            <% if (changeRequests.length) { %>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead><tr><th>Request</th><th>Parcel</th><th>Submitted</th><th>Status</th><th>Patwari note</th></tr></thead>
+                  <tbody>
+                    <% changeRequests.forEach((request) => { %>
+                      <tr>
+                        <td class="text-capitalize"><%= request.request_type %></td>
+                        <td><a href="/workflow/land/<%= encodeURIComponent(request.land_id) %>" class="font-mono"><%= request.land_id %></a></td>
+                        <td class="small text-secondary"><%= new Date(request.created_at).toLocaleString() %></td>
+                        <td><span class="tl-badge <%= request.status === 'approved' ? 'tl-badge-emerald' : request.status === 'rejected' || request.status === 'failed' ? 'tl-badge-red' : 'tl-badge-amber' %>"><%= request.status === 'processing' ? 'Under review' : request.status %></span></td>
+                        <td class="small text-secondary"><%= request.reviewer_comment || '—' %></td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="text-center py-3 text-secondary">No land change requests have been submitted.</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="tl-card h-100">
+          <div class="tl-card-header">
+            <div>
+              <h5 class="fw-bold mb-0">Purchase Requests I Sent</h5>
+              <span class="small text-secondary">Track requests for parcels you want to purchase.</span>
+            </div>
+            <a href="/requested_lands" class="btn btn-sm btn-outline-secondary">View all</a>
+          </div>
+          <div class="tl-card-body">
+            <% if (sent.length > 0) { %>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Case</th><th>Land ID</th><th>Seller</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <% sent.slice(0, 5).forEach((request) => { %>
+                      <tr><td class="font-mono">#<%= request.case_id %></td><td class="font-mono"><%= request.land_id %></td><td><%= request.seller || 'Unknown' %></td><td><a href="/workflow/case/<%= request.case_id %>"><%= requestStatus(request.status) %></a></td></tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="text-center py-3 text-secondary">You have not sent any purchase requests.</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="tl-card h-100">
+          <div class="tl-card-header">
+            <div>
+              <h5 class="fw-bold mb-0">Requests Received</h5>
+              <span class="small text-secondary">Pending purchase requests for your parcels.</span>
+            </div>
+            <a href="/received_lands" class="btn btn-sm btn-outline-secondary">View all</a>
+          </div>
+          <div class="tl-card-body">
+            <% if (received.length > 0) { %>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead><tr><th>Case</th><th>Land ID</th><th>Buyer</th><th>Location</th></tr></thead>
+                  <tbody>
+                    <% received.slice(0, 5).forEach((request) => { %>
+                      <tr><td class="font-mono">#<%= request.case_id %></td><td class="font-mono"><%= request.land_id %></td><td><%= request.buyer || 'Anonymous requester' %></td><td><a href="/workflow/case/<%= request.case_id %>"><%= [request.mauza, request.tehsil, request.district].filter(Boolean).join(', ') %></a></td></tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="text-center py-3 text-secondary">There are no pending requests for your parcels.</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>

@@ -1,28 +1,105 @@
-<h1 class="title">
-    Delete Asset
-</h1>
-<%if(errors.length > 0) {%>
-    <div class="alert alert-danger">
-        <%=errors%>
-    </div>
-<%}%>
-<%if(success.length > 0) {%>
-    <div class="alert alert-success">
-        <%=success%>
-    </div>
-<%}%>
-<%# To check server-side validations, remove needs-validation class temporarily%>
-<div class="form-center">
-    <form action="/delete_asset" method="POST" class="needs-validation col-6" style="margin-bottom: 10px; padding-left: 70px; font-size: 20px;" novalidate>
-        <div class="form-group">
-            <label>Asset ID</label>
-            <input type="text" class="form-control" name="id" required placeholder="Asset Id">
-            <div class="invalid-feedback">
-                Please enter asset id
+<%
+  const registrarDelete = typeof isPatwari !== 'undefined' && isPatwari;
+  const parcel = typeof landRecord !== 'undefined' && landRecord ? landRecord : {};
+%>
+
+<div
+  data-page-title="Delete Land Parcel"
+  data-page-subtitle="<%= registrarDelete ? 'Review and decommission a verified parcel' : 'Request Patwari review to decommission your parcel' %>"
+  data-active-nav="/delete_form">
+
+  <%- include('partials/alerts') %>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="tl-card border-danger border-opacity-25">
+        <div class="tl-card-header" style="background-color:#fef2f2;">
+          <div>
+            <h5 class="fw-bold mb-0 <%= registrarDelete ? 'text-danger' : 'text-dark' %>"><%= registrarDelete ? 'Decommission Land Asset' : 'Request Parcel Decommission' %></h5>
+            <span class="small text-secondary"><%= registrarDelete ? 'Review the registered owner request before removing the parcel from active ledger state. History is preserved.' : 'The parcel remains active until the Patwari reviews and approves your request.' %></span>
+          </div>
+
+          <script>
+            document.addEventListener('DOMContentLoaded', function () {
+              const id = new URLSearchParams(window.location.search).get('id');
+              const input = document.getElementById('deleteLandId');
+              if (id && input && !input.value) input.value = id;
+            });
+          </script>
+          <span class="tl-badge tl-badge-red">DeleteAsset Tx</span>
+        </div>
+
+        <div class="tl-card-body">
+          <form
+            action="/delete_asset"
+            method="POST"
+            id="deleteAssetForm"
+            data-enterprise-form
+            data-confirm-title="<%= registrarDelete ? 'Decommission Land Record?' : 'Send Decommission Request?' %>"
+            data-confirm-text="<%= registrarDelete ? 'This removes the parcel from active world state while preserving its record. Continue?' : 'The Patwari will review this request; your parcel will remain active until approval. Continue?' %>"
+            data-confirm-icon="error"
+            data-confirm-color="#dc2626"
+            data-confirm-button="<%= registrarDelete ? 'Decommission Record' : 'Send Request' %>"
+            novalidate>
+
+            <div class="tl-validation-summary"></div>
+
+            <div class="mb-3 tl-field-group">
+              <label class="tl-form-label" for="deleteLandId">Asset / Land ID <span class="tl-required">*</span></label>
+              <input
+                type="text"
+                id="deleteLandId"
+                name="id"
+                class="form-control tl-form-control font-mono"
+                value="<%= parcel.land_id || '' %>"
+                placeholder="Enter Land ID"
+                data-normalize="trim"
+                data-validate="required|landId"
+              />
+              <div class="tl-field-error" id="deleteLandId-error"></div>
             </div>
+
+            <div class="mb-3 tl-field-group">
+              <label class="tl-form-label" for="confirmDeleteId">Confirm Land ID <span class="tl-required">*</span></label>
+              <input
+                type="text"
+                id="confirmDeleteId"
+                class="form-control tl-form-control font-mono"
+                placeholder="Re-type exact Land ID to confirm"
+                data-normalize="trim"
+                data-validate="required|matchText:id"
+              />
+              <div class="tl-field-error" id="confirmDeleteId-error"></div>
+            </div>
+
+            <div class="mb-4 tl-field-group">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="deleteAcknowledge"
+                  data-validate="required"
+                  data-msg-required="Please acknowledge the requested decommission."
+                />
+                <label class="form-check-label small text-secondary" for="deleteAcknowledge">
+                  <%= registrarDelete
+                    ? 'I understand approval removes this asset from active ledger queries while preserving its historical record.'
+                    : 'I am requesting decommission. The asset will remain active unless the Patwari approves.' %>
+                </label>
+              </div>
+              <div class="tl-field-error" id="deleteAcknowledge-error"></div>
+            </div>
+
+            <% if (!registrarDelete) { %>
+              <div class="alert alert-warning small">Submitting this request does not delete the land or alter the blockchain.</div>
+            <% } %>
+            <button type="submit" class="btn <%= registrarDelete ? 'btn-danger' : 'btn-outline-danger' %> w-100 py-2.5 rounded-3 fw-semibold d-inline-flex align-items-center justify-content-center gap-2" data-loading-text="<%= registrarDelete ? 'Decommissioning parcel...' : 'Sending request...' %>">
+              <i data-lucide="<%= registrarDelete ? 'trash-2' : 'send' %>" style="width:17px;height:17px;"></i>
+              <span><%= registrarDelete ? 'Approve Decommission' : 'Request Decommission from Patwari' %></span>
+            </button>
+          </form>
         </div>
-        <div class="form-group">
-            <input type="submit" class="btn btn-primary col-md-12" value="Delete Asset">
-        </div>
-    </form>
+      </div>
+    </div>
+  </div>
 </div>
